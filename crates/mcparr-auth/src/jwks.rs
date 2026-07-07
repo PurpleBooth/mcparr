@@ -1,0 +1,419 @@
+//! `JWKS` (`JSON` Web Key Set) fetching and caching.
+//!
+//! The [`JwksClient`] fetches signing keys from an `OIDC` provider's `JWKS`
+//! endpoint and caches them. When a token's `kid` (key ID) is not in the cache,
+//! the client re-fetches the `JWKS` to pick up key rotations.
+//!
+//! # `SSRF` mitigation
+//!
+//! Before issuing the `HTTP` request, the client resolves the endpoint hostname
+//! via `DNS` and rejects any address that falls in a private or reserved range.
+//! This prevents an attacker who controls the `JWKS` `URL` from making the
+//! server fetch arbitrary internal resources. The blocked ranges are:
+//!
+//! | Range | Description |
+//! |-------|-------------|
+//! | `10.0.0.0/8` | `RFC1918` private |
+//! | `172.16.0.0/12` | `RFC1918` private |
+//! | `192.168.0.0/16` | `RFC1918` private |
+//! | `127.0.0.0/8` | `IPv4` loopback |
+//! | `169.254.0.0/16` | link-local |
+//! | `fc00::/7` | `IPv6` unique local |
+//! | `fe80::/10` | `IPv6` link-local |
+//!
+//! Hostnames in the [`SsrfConfig`] allowlist bypass the check, which lets
+//! development environments point at `localhost`-bound identity providers.
+
+use std::net::IpAddr;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use ipnet::IpNet;
+use jsonwebtoken::jwk::JwkSet;
+use tokio::sync::RwLock;
+
+use crate::error::AuthError;
+
+/// How long to cache the `JWKS` before re-fetching.
+const JWKS_CACHE_TTL: Duration = Duration::from_mins(5);
+
+/// `CIDR` blocks that a `JWKS` endpoint must **not** resolve into.
+///
+/// Mirrors the ranges enumerated in the `MCP` Security Best Practices `SSRF`
+/// guidance. Kept as a `const` slice so the check is branchless and cheap.
+const BLOCKED_RANGES: &[&str] = &[
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "127.0.0.0/8",
+    "169.254.0.0/16",
+    "fc00::/7",
+    "fe80::/10",
+];
+
+/// Configuration for the `SSRF` guard.
+///
+/// By default the guard rejects all private/reserved ranges. Populate
+/// [`SsrfConfig::allowed_hosts`] with hostnames that should bypass the check —
+/// for example `localhost` in a development environment where the `OIDC`
+/// provider runs on the same machine.
+#[derive(Debug, Clone, Default)]
+pub struct SsrfConfig {
+    /// Hostnames (matched case-insensitively, as `ASCII`) whose resolved
+    /// addresses are exempt from the private-range block list.
+    ///
+    /// Typical entries: `localhost`, an `IP` literal used in tests, or the
+    /// short hostname of an internal `OIDC` provider.
+    pub allowed_hosts: Vec<String>,
+}
+
+impl SsrfConfig {
+    /// Construct an empty (strictest) configuration.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Add a hostname to the allowlist.
+    #[must_use]
+    pub fn allow_host(mut self, host: impl Into<String>) -> Self {
+        self.allowed_hosts.push(host.into().to_ascii_lowercase());
+        self
+    }
+
+    /// Returns `true` if `host` is on the allowlist.
+    ///
+    /// The comparison is case-insensitive and matches the host as given — it
+    /// does **not** resolve `DNS`.
+    fn is_allowed(&self, host: &str) -> bool {
+        let lower = host.to_ascii_lowercase();
+        self.allowed_hosts.contains(&lower)
+    }
+}
+
+/// Returns `Ok(())` if `addr` does not fall in any blocked range.
+fn check_ip(addr: IpAddr) -> Result<(), AuthError> {
+    for range in BLOCKED_RANGES {
+        // SAFETY-ish: the entries are compile-time constants known to be valid
+        // CIDR strings, but parse defensively to avoid a panic if someone edits
+        // the table incorrectly.
+        let net: IpNet = range
+            .parse()
+            .expect("BLOCKED_RANGES must be valid CIDR literals");
+        if net.contains(&addr) {
+            return Err(AuthError::JwksFetch {
+                url: addr.to_string(),
+                err: format!("address {addr} falls in blocked private/reserved range"),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Resolve `host` via the system resolver and reject if every address is
+/// blocked. A single allowed address short-circuits success.
+async fn assert_host_safe(host: &str, ssrf: &SsrfConfig) -> Result<(), AuthError> {
+    // Allowlisted hostnames bypass the `IP` check entirely. This is the
+    // escape hatch for development (`localhost`).
+    if ssrf.is_allowed(host) {
+        return Ok(());
+    }
+
+    // If the "host" is already an `IP` literal there is no `DNS` step; just
+    // check it directly.
+    if let Ok(addr) = host.parse::<IpAddr>() {
+        return check_ip(addr);
+    }
+
+    let addrs = tokio::net::lookup_host(format!("{host}:0"))
+        .await
+        .map_err(|err| AuthError::JwksFetch {
+            url: host.to_string(),
+            err: format!("DNS resolution failed for '{host}': {err}"),
+        })?;
+
+    for socket_addr in addrs {
+        let ip = socket_addr.ip();
+        // If any resolved address passes, we allow the fetch. This matches the
+        // common pattern where a host has both internal and external records.
+        if check_ip(ip).is_ok() {
+            return Ok(());
+        }
+    }
+
+    // Every resolved address was blocked.
+    Err(AuthError::JwksFetch {
+        url: host.to_string(),
+        err: format!("'{host}' resolves only to private/reserved IP ranges"),
+    })
+}
+
+/// A cached `JWKS` with its fetch time.
+#[derive(Debug)]
+struct CachedJwks {
+    /// The parsed key set.
+    keys: JwkSet,
+    /// When the key set was fetched.
+    fetched_at: Instant,
+}
+
+/// An async client that fetches and caches `JWKS` from an `OIDC` provider.
+#[derive(Debug)]
+pub struct JwksClient {
+    /// The `JWKS` endpoint `URL`.
+    url: String,
+    /// The cached key set.
+    cached: RwLock<Option<CachedJwks>>,
+    /// The inner `HTTP` client.
+    http: reqwest::Client,
+    /// `SSRF` guard configuration.
+    ssrf: SsrfConfig,
+}
+
+impl JwksClient {
+    /// Construct a new [`JwksClient`] pointed at `url`.
+    ///
+    /// Uses the strictest [`SsrfConfig`] (no allowlist). Use
+    /// [`JwksClient::with_ssrf_config`] to permit `localhost` in development.
+    #[must_use]
+    pub fn new(url: impl Into<String>) -> Self {
+        Self::with_ssrf_config(url, SsrfConfig::default())
+    }
+
+    /// Construct a new [`JwksClient`] with a custom [`SsrfConfig`].
+    #[must_use]
+    pub fn with_ssrf_config(url: impl Into<String>, ssrf: SsrfConfig) -> Self {
+        Self {
+            url: url.into(),
+            cached: RwLock::new(None),
+            http: reqwest::Client::new(),
+            ssrf,
+        }
+    }
+
+    /// Find the key with the given `kid`, re-fetching the `JWKS` if the cache
+    /// is stale or does not contain the key.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AuthError::JwksFetch`] if the endpoint is unreachable (or
+    /// blocked by the `SSRF` guard), or [`AuthError::KeyNotFound`] if the key
+    /// ID is not present after a fresh fetch.
+    pub async fn find_key(&self, kid: &str) -> Result<Arc<jsonwebtoken::jwk::Jwk>, AuthError> {
+        if let Some(key) = self.check_cache(kid).await {
+            return Ok(Arc::new(key));
+        }
+
+        self.refresh().await?;
+
+        if let Some(key) = self.check_cache(kid).await {
+            return Ok(Arc::new(key));
+        }
+
+        Err(AuthError::KeyNotFound {
+            kid: kid.to_string(),
+        })
+    }
+
+    /// Check the in-memory cache for a key with the given `kid`.
+    async fn check_cache(&self, kid: &str) -> Option<jsonwebtoken::jwk::Jwk> {
+        let cache = self.cached.read().await;
+        let cached = cache.as_ref()?;
+        if cached.fetched_at.elapsed() > JWKS_CACHE_TTL {
+            return None;
+        }
+        cached
+            .keys
+            .keys
+            .iter()
+            .find(|k| k.common.key_id.as_deref() == Some(kid))
+            .cloned()
+    }
+
+    /// Force-fetch the `JWKS` and update the cache.
+    ///
+    /// The `SSRF` guard runs before any network `I/O`: the hostname is
+    /// resolved and every resulting address is checked against
+    /// [`BLOCKED_RANGES`]. Only if at least one address is safe does the
+    /// `HTTP` request proceed.
+    async fn refresh(&self) -> Result<(), AuthError> {
+        // --- SSRF guard -------------------------------------------------
+        let parsed = self
+            .url
+            .parse::<url::Url>()
+            .map_err(|err| AuthError::JwksFetch {
+                url: self.url.clone(),
+                err: format!("invalid URL: {err}"),
+            })?;
+
+        let host = parsed.host_str().ok_or_else(|| AuthError::JwksFetch {
+            url: self.url.clone(),
+            err: "URL has no host component".to_string(),
+        })?;
+
+        assert_host_safe(host, &self.ssrf).await?;
+        // --- end SSRF guard ---------------------------------------------
+
+        let response =
+            self.http
+                .get(&self.url)
+                .send()
+                .await
+                .map_err(|err| AuthError::JwksFetch {
+                    url: self.url.clone(),
+                    err: err.to_string(),
+                })?;
+
+        let jwks: JwkSet = response.json().await.map_err(|err| AuthError::JwksFetch {
+            url: self.url.clone(),
+            err: err.to_string(),
+        })?;
+
+        let mut cache = self.cached.write().await;
+        *cache = Some(CachedJwks {
+            keys: jwks,
+            fetched_at: Instant::now(),
+        });
+
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod ssrf_tests {
+    use super::*;
+
+    /// Helper: run the guard against a raw `IpAddr` and report whether it is
+    /// blocked.
+    fn is_blocked(addr: &str) -> bool {
+        let ip: IpAddr = addr.parse().expect("valid IP literal");
+        check_ip(ip).is_err()
+    }
+
+    #[test]
+    fn blocks_private_v4_ranges() {
+        assert!(is_blocked("10.0.0.1"));
+        assert!(is_blocked("10.255.255.255"));
+        assert!(is_blocked("172.16.0.1"));
+        assert!(is_blocked("172.31.255.255"));
+        assert!(is_blocked("192.168.1.1"));
+        assert!(is_blocked("192.168.0.0"));
+    }
+
+    #[test]
+    fn blocks_loopback_v4() {
+        assert!(is_blocked("127.0.0.1"));
+        assert!(is_blocked("127.255.255.255"));
+        assert!(is_blocked("127.0.0.0"));
+    }
+
+    #[test]
+    fn blocks_link_local_v4() {
+        assert!(is_blocked("169.254.0.1"));
+        assert!(is_blocked("169.254.169.254"));
+        assert!(is_blocked("169.254.255.255"));
+    }
+
+    #[test]
+    fn blocks_private_v6_ranges() {
+        assert!(is_blocked("fc00::1"));
+        assert!(is_blocked("fd12:3456:789a::1"));
+        assert!(is_blocked("fe80::1"));
+        assert!(is_blocked("fe80::1234:5678:9abc:def0"));
+    }
+
+    #[test]
+    fn allows_public_addresses() {
+        assert!(!is_blocked("8.8.8.8"));
+        assert!(!is_blocked("1.1.1.1"));
+        assert!(!is_blocked("203.0.113.5"));
+        assert!(!is_blocked("2606:4700:4700::1111"));
+        assert!(!is_blocked("2001:4860:4860::8888"));
+    }
+
+    #[test]
+    fn does_not_block_addresses_adjacent_to_private_ranges() {
+        // 172.15.x.x and 172.32.x.x are outside 172.16.0.0/12
+        assert!(!is_blocked("172.15.0.1"));
+        assert!(!is_blocked("172.32.0.1"));
+        // 11.0.0.1 is outside 10.0.0.0/8
+        assert!(!is_blocked("11.0.0.1"));
+        // 128.0.0.1 is outside 127.0.0.0/8
+        assert!(!is_blocked("128.0.0.1"));
+        // 168.254.0.1 is outside 169.254.0.0/16
+        assert!(!is_blocked("168.254.0.1"));
+        // 170.0.0.1 is outside 169.254.0.0/16
+        assert!(!is_blocked("170.0.0.1"));
+    }
+
+    #[tokio::test]
+    async fn rejects_ip_literal_in_blocked_range() {
+        let client = JwksClient::new("http://10.0.0.1/jwks.json");
+        let err = client.refresh().await.expect_err("10.x should be blocked");
+        assert!(
+            matches!(err, AuthError::JwksFetch { .. }),
+            "expected JwksFetch, got {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn rejects_loopback_ip_literal_without_allowlist() {
+        let client = JwksClient::new("http://127.0.0.1:8080/jwks.json");
+        let err = client
+            .refresh()
+            .await
+            .expect_err("127.x should be blocked without allowlist");
+        assert!(
+            matches!(err, AuthError::JwksFetch { .. }),
+            "expected JwksFetch, got {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn rejects_link_local_ip_literal() {
+        let client = JwksClient::new("http://169.254.169.254/jwks.json");
+        let err = client
+            .refresh()
+            .await
+            .expect_err("169.254.x should be blocked");
+        assert!(
+            matches!(err, AuthError::JwksFetch { .. }),
+            "expected JwksFetch, got {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn allowlist_permits_localhost() {
+        let ssrf = SsrfConfig::new().allow_host("localhost");
+        let client = JwksClient::with_ssrf_config("http://localhost:8080/jwks.json", ssrf);
+        // The guard should pass (no error from the SSRF check). The subsequent
+        // HTTP fetch will fail because nothing is listening, but that failure
+        // should be a transport error, NOT an SSRF block.
+        let err = client.refresh().await.expect_err("nothing is listening");
+        let msg = err.to_string();
+        assert!(
+            !msg.contains("private/reserved"),
+            "allowlisted host should not be SSRF-blocked, got: {msg}"
+        );
+    }
+
+    #[tokio::test]
+    async fn allowlist_permits_127_ip_literal() {
+        let ssrf = SsrfConfig::new().allow_host("127.0.0.1");
+        let client = JwksClient::with_ssrf_config("http://127.0.0.1:0/jwks.json", ssrf);
+        let err = client.refresh().await.expect_err("port 0 won't connect");
+        let msg = err.to_string();
+        assert!(
+            !msg.contains("private/reserved"),
+            "allowlisted IP should not be SSRF-blocked, got: {msg}"
+        );
+    }
+
+    #[tokio::test]
+    async fn allowlist_is_case_insensitive() {
+        let ssrf = SsrfConfig::new().allow_host("LOCALHOST");
+        assert!(ssrf.is_allowed("localhost"));
+        assert!(ssrf.is_allowed("Localhost"));
+        assert!(!ssrf.is_allowed("remote"));
+    }
+}

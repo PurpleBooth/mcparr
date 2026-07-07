@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mcparr-auth",
+    "crates/mcparr-config",
+    "crates/mcparr-mock",
+    "crates/mcparr-client",
+    "crates/mcparr-schema-gen",
+    "crates/mcparr-server",
+    "crates/mcparr-tools",
+    "crates/mcparr-transport",
+    "crates/lidarr",
+    "crates/sonarr",
+    "crates/radarr",
+    "crates/lazylibrarian",
+    "crates/sabnzbd",
+    "crates/qbittorrent",
+    "crates/prowlarr",
+    "crates/overseerr",
+    "crates/mylar",
+    "crates/kapowarr",
+    "crates/bazarr",
+    "crates/nzbget",
+    "crates/readarr",
+    "crates/whisparr",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+axum = "0.8"
+axum-server = { version = "0.8", features = ["tls-rustls"] }
+jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+clap = { version = "4", features = ["derive", "env"] }
+ipnet = "2"
+url = "2"
+miette = { version = "7", features = ["fancy"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "cookies"] }
+rmcp = { version = "1", features = ["server", "transport-io", "transport-streamable-http-server"] }
+rustls = { version = "0.23", features = ["ring"] }
+rustls-pemfile = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+tower = "0.5"
+tower-http = "0.6"
+ureq = { version = "3", features = ["rustls"] }
+mcparr-auth = { path = "crates/mcparr-auth" }
+mcparr-config = { path = "crates/mcparr-config" }
+mcparr-client = { path = "crates/mcparr-client" }
+mcparr-mock = { path = "crates/mcparr-mock" }
+mcparr-server = { path = "crates/mcparr-server" }
+mcparr-tools = { path = "crates/mcparr-tools" }
+mcparr-transport = { path = "crates/mcparr-transport" }
+
+[workspace.lints.clippy]
+all = "deny"
+pedantic = "deny"
+# `nursery` is intentionally left at its default level: it is the one group we
+# do not deny, per the project lint policy ("deny all but nursery").
+# `restriction` is intentionally absent: clippy itself warns that the
+# restriction group is not meant to be enabled as a whole.

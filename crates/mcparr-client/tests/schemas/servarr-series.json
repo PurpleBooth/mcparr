@@ -1,0 +1,440 @@
+{
+  "$id": "https://mcparr/schemas/servarr-series.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Shape of a series object from GET /api/v3/series. Auto-generated from the Sonarr OpenAPI 3.0 spec (SeriesResource). Shared across the Servarr family.",
+  "properties": {
+    "addOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "ignoreEpisodesWithFiles": {
+          "type": "boolean"
+        },
+        "ignoreEpisodesWithoutFiles": {
+          "type": "boolean"
+        },
+        "monitor": {
+          "enum": [
+            "unknown",
+            "all",
+            "future",
+            "missing",
+            "existing",
+            "firstSeason",
+            "lastSeason",
+            "latestSeason",
+            "pilot",
+            "recent",
+            "monitorSpecials",
+            "unmonitorSpecials",
+            "none",
+            "skip"
+          ],
+          "type": "string"
+        },
+        "searchForCutoffUnmetEpisodes": {
+          "type": "boolean"
+        },
+        "searchForMissingEpisodes": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "added": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "airTime": {
+      "nullable": true,
+      "type": "string"
+    },
+    "alternateTitles": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sceneOrigin": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sceneSeasonNumber": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "seasonNumber": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "nullable": true,
+      "type": "array"
+    },
+    "certification": {
+      "nullable": true,
+      "type": "string"
+    },
+    "cleanTitle": {
+      "nullable": true,
+      "type": "string"
+    },
+    "ended": {
+      "readOnly": true,
+      "type": "boolean"
+    },
+    "episodesChanged": {
+      "nullable": true,
+      "type": "boolean"
+    },
+    "firstAired": {
+      "format": "date-time",
+      "nullable": true,
+      "type": "string"
+    },
+    "folder": {
+      "nullable": true,
+      "type": "string"
+    },
+    "genres": {
+      "items": {
+        "type": "string"
+      },
+      "nullable": true,
+      "type": "array"
+    },
+    "id": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "images": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "coverType": {
+            "enum": [
+              "unknown",
+              "poster",
+              "banner",
+              "fanart",
+              "screenshot",
+              "headshot",
+              "clearlogo"
+            ],
+            "type": "string"
+          },
+          "remoteUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "nullable": true,
+      "type": "array"
+    },
+    "imdbId": {
+      "nullable": true,
+      "type": "string"
+    },
+    "languageProfileId": {
+      "deprecated": true,
+      "format": "int32",
+      "readOnly": true,
+      "type": "integer"
+    },
+    "lastAired": {
+      "format": "date-time",
+      "nullable": true,
+      "type": "string"
+    },
+    "monitorNewItems": {
+      "enum": [
+        "all",
+        "none"
+      ],
+      "type": "string"
+    },
+    "monitored": {
+      "type": "boolean"
+    },
+    "network": {
+      "nullable": true,
+      "type": "string"
+    },
+    "nextAiring": {
+      "format": "date-time",
+      "nullable": true,
+      "type": "string"
+    },
+    "originalLanguage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "overview": {
+      "nullable": true,
+      "type": "string"
+    },
+    "path": {
+      "nullable": true,
+      "type": "string"
+    },
+    "previousAiring": {
+      "format": "date-time",
+      "nullable": true,
+      "type": "string"
+    },
+    "profileName": {
+      "nullable": true,
+      "type": "string"
+    },
+    "qualityProfileId": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "ratings": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "format": "double",
+          "type": "number"
+        },
+        "votes": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "remotePoster": {
+      "nullable": true,
+      "type": "string"
+    },
+    "rootFolderPath": {
+      "nullable": true,
+      "type": "string"
+    },
+    "runtime": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "seasonFolder": {
+      "type": "boolean"
+    },
+    "seasons": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "images": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "coverType": {
+                  "enum": [
+                    "unknown",
+                    "poster",
+                    "banner",
+                    "fanart",
+                    "screenshot",
+                    "headshot",
+                    "clearlogo"
+                  ],
+                  "type": "string"
+                },
+                "remoteUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "url": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "seasonNumber": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "statistics": {
+            "additionalProperties": false,
+            "properties": {
+              "episodeCount": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "episodeFileCount": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "nextAiring": {
+                "format": "date-time",
+                "nullable": true,
+                "type": "string"
+              },
+              "percentOfEpisodes": {
+                "format": "double",
+                "readOnly": true,
+                "type": "number"
+              },
+              "previousAiring": {
+                "format": "date-time",
+                "nullable": true,
+                "type": "string"
+              },
+              "releaseGroups": {
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "sizeOnDisk": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "totalEpisodeCount": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "nullable": true,
+      "type": "array"
+    },
+    "seriesType": {
+      "enum": [
+        "standard",
+        "daily",
+        "anime"
+      ],
+      "type": "string"
+    },
+    "sortTitle": {
+      "nullable": true,
+      "type": "string"
+    },
+    "statistics": {
+      "additionalProperties": false,
+      "properties": {
+        "episodeCount": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "episodeFileCount": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "percentOfEpisodes": {
+          "format": "double",
+          "readOnly": true,
+          "type": "number"
+        },
+        "releaseGroups": {
+          "items": {
+            "type": "string"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "seasonCount": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "sizeOnDisk": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalEpisodeCount": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "continuing",
+        "ended",
+        "upcoming",
+        "deleted"
+      ],
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "nullable": true,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "title": {
+      "nullable": true,
+      "type": "string"
+    },
+    "titleSlug": {
+      "nullable": true,
+      "type": "string"
+    },
+    "tmdbId": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "tvMazeId": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "tvRageId": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "tvdbId": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "useSceneNumbering": {
+      "type": "boolean"
+    },
+    "year": {
+      "format": "int32",
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,19 @@
+[package]
+name = "sabnzbd"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap.workspace = true
+mcparr-auth.workspace = true
+mcparr-client.workspace = true
+mcparr-config.workspace = true
+mcparr-server.workspace = true
+mcparr-tools.workspace = true
+mcparr-transport.workspace = true
+miette.workspace = true
+rmcp.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

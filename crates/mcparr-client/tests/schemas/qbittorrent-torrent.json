@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcparr/schemas/qbittorrent-torrent.json",
+  "description": "Shape of a torrent object from GET /api/v2/torrents/info. Authored from the qBittorrent WebUI API (4.1) wiki: https://github.com/qBittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1).",
+  "type": "object",
+  "required": ["hash", "name", "state", "added_on", "size", "progress", "dlspeed", "upspeed", "category", "ratio"],
+  "additionalProperties": true,
+  "properties": {
+    "hash": { "type": "string" },
+    "name": { "type": "string" },
+    "state": { "type": "string" },
+    "added_on": { "type": "integer" },
+    "size": { "type": "integer" },
+    "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+    "dlspeed": { "type": "integer" },
+    "upspeed": { "type": "integer" },
+    "category": { "type": "string" },
+    "ratio": { "type": "number" }
+  }
+}

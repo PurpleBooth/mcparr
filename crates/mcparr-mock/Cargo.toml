@@ -1,0 +1,21 @@
+[package]
+name = "mcparr-mock"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum.workspace = true
+miette.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+http = "1"
+mcparr-client.workspace = true
+oasert = "0.1"
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "mcparr-schema-gen"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+miette.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+ureq.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

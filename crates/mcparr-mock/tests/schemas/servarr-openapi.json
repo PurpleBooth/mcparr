@@ -1,0 +1,119 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "mcparr-mock Servarr API",
+        "version": "1.0.0",
+        "description": "Minimal OpenAPI spec covering the Servarr endpoints served by the mcparr mock server. Used for request validation in tests."
+    },
+    "paths": {
+        "/api/v3/series": {
+            "get": {
+                "summary": "Get all series",
+                "responses": {
+                    "200": {
+                        "description": "Series list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "summary": "Add a new series",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["title", "tvdbId"],
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "tvdbId": {
+                                        "type": "integer",
+                                        "format": "int64"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Series created"
+                    }
+                }
+            }
+        },
+        "/api/v3/series/{id}": {
+            "delete": {
+                "summary": "Delete a series",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Series deleted"
+                    }
+                }
+            }
+        },
+        "/api/v3/system/status": {
+            "get": {
+                "summary": "Get system status",
+                "responses": {
+                    "200": {
+                        "description": "System status"
+                    }
+                }
+            }
+        },
+        "/api/v3/command": {
+            "post": {
+                "summary": "Run a command",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["name"],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "seriesId": {
+                                        "type": "integer",
+                                        "format": "int64"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Command queued"
+                    }
+                }
+            }
+        }
+    }
+}
