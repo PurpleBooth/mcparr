@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - CHANGELOG.md
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test
+    runs-on: codeberg-small
+    strategy:
+      matrix:
+        rust: [stable, beta, nightly]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust Toolchain
+        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Rust ${{ matrix.rust }}
+        run: rustup default ${{ matrix.rust }}
+
+      - name: Run tests
+        run: cargo test --all-features --all-targets
+
+  lint:
+    name: Lint
+    runs-on: codeberg-small
+    strategy:
+      matrix:
+        rust: [stable, beta, nightly]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust Toolchain
+        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Rust ${{ matrix.rust }}
+        run: |
+          rustup default ${{ matrix.rust }}
+          rustup component add rustfmt clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-features --all-targets -- -D warnings
+
+  # Dependency vulnerability gate — fails the pipeline when any crate in
+  # Cargo.lock has a known advisory.
+  dependency-check:
+    name: Dependency check (cargo audit)
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust Toolchain
+        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run cargo audit
+        run: cargo audit
+
+  # Static security gate — scans the whole checkout for known CVEs in
+  # dependencies, hardcoded secrets, and infrastructure misconfigurations.
+  static-security:
+    name: Static security (trivy)
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+
+      - name: Run Trivy filesystem scan
+        run: trivy fs --scanners vuln,secret,misconfig --exit-code 1 .
+
+  # Signing gate — proves the signing toolchain is healthy on every push by
+  # building a binary and signing it with an ephemeral key. The release
+  # workflow signs the published artifacts with a persisted key.
+  signing:
+    name: Signing smoke test (cosign)
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust Toolchain
+        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Cosign
+        run: |
+          curl -LO https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
+          chmod +x cosign-linux-amd64
+          sudo mv cosign-linux-amd64 /usr/local/bin/cosign
+
+      - name: Build a binary
+        run: cargo build --release -p lidarr
+
+      - name: Sign and verify with an ephemeral key
+        run: |
+          set -euo pipefail
+          export COSIGN_PASSWORD=ephemeral-ci-smoke-test
+          cosign generate-key-pair --output-key-prefix /tmp/cosign-smoke >/dev/null
+          export COSIGN_KEY="$(cat /tmp/cosign-smoke.key)"
+          cosign sign-blob \
+            --key env://COSIGN_KEY \
+            --bundle target/release/lidarr.bundle \
+            --yes target/release/lidarr
+          cosign verify-blob \
+            --key /tmp/cosign-smoke.pub \
+            --bundle target/release/lidarr.bundle \
+            target/release/lidarr
+
+  specdown:
+    name: Specdown
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust Toolchain
+        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install specdown
+        run: cargo binstall --no-confirm --locked specdown
+
+      - name: Build release binaries
+        run: cargo build --release
+
+      - name: Run specdown
+        run: |
+          specdown run \
+            --temporary-workspace-dir \
+            --add-path "$(pwd)/target/release" \
+            $(find docs -type f -name '*.md' | sort)

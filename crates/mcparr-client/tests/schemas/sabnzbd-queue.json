@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcparr/schemas/sabnzbd-queue.json",
+  "description": "Shape of the queue response from GET /api?mode=queue&output=json. Authored from the SABnzbd API wiki: https://sabnzbd.org/wiki/configuration/5.0/api.",
+  "type": "object",
+  "required": ["queue"],
+  "additionalProperties": true,
+  "properties": {
+    "queue": {
+      "type": "object",
+      "required": ["status", "paused", "noofslots", "speed", "slots"],
+      "additionalProperties": true,
+      "properties": {
+        "status": { "type": "string" },
+        "paused": { "type": "boolean" },
+        "noofslots": { "type": "integer" },
+        "speed": { "type": "string" },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["nzo_id", "filename", "status", "size", "sizeleft", "percentage"],
+            "additionalProperties": true,
+            "properties": {
+              "nzo_id": { "type": "string" },
+              "filename": { "type": "string" },
+              "status": { "type": "string" },
+              "size": { "type": "string" },
+              "sizeleft": { "type": "string" },
+              "percentage": { "type": "string" },
+              "mb": { "type": "string" },
+              "mb_remaining": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "$id": "https://mcparr/schemas/servarr-system-status.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Shape of the system status object from GET /api/v3/system/status. Auto-generated from the Sonarr OpenAPI 3.0 spec (SystemResource).",
+  "properties": {
+    "appData": {
+      "nullable": true,
+      "type": "string"
+    },
+    "appName": {
+      "nullable": true,
+      "type": "string"
+    },
+    "authentication": {
+      "enum": [
+        "none",
+        "basic",
+        "forms",
+        "external"
+      ],
+      "type": "string"
+    },
+    "branch": {
+      "nullable": true,
+      "type": "string"
+    },
+    "buildTime": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "databaseType": {
+      "enum": [
+        "sqLite",
+        "postgreSQL"
+      ],
+      "type": "string"
+    },
+    "databaseVersion": {
+      "nullable": true,
+      "type": "string"
+    },
+    "instanceName": {
+      "nullable": true,
+      "type": "string"
+    },
+    "isAdmin": {
+      "type": "boolean"
+    },
+    "isDebug": {
+      "type": "boolean"
+    },
+    "isDocker": {
+      "type": "boolean"
+    },
+    "isLinux": {
+      "type": "boolean"
+    },
+    "isNetCore": {
+      "type": "boolean"
+    },
+    "isOsx": {
+      "type": "boolean"
+    },
+    "isProduction": {
+      "type": "boolean"
+    },
+    "isUserInteractive": {
+      "type": "boolean"
+    },
+    "isWindows": {
+      "type": "boolean"
+    },
+    "migrationVersion": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "mode": {
+      "enum": [
+        "console",
+        "service",
+        "tray"
+      ],
+      "type": "string"
+    },
+    "osName": {
+      "nullable": true,
+      "type": "string"
+    },
+    "osVersion": {
+      "nullable": true,
+      "type": "string"
+    },
+    "packageAuthor": {
+      "nullable": true,
+      "type": "string"
+    },
+    "packageUpdateMechanism": {
+      "enum": [
+        "builtIn",
+        "script",
+        "external",
+        "apt",
+        "docker"
+      ],
+      "type": "string"
+    },
+    "packageUpdateMechanismMessage": {
+      "nullable": true,
+      "type": "string"
+    },
+    "packageVersion": {
+      "nullable": true,
+      "type": "string"
+    },
+    "runtimeName": {
+      "nullable": true,
+      "type": "string"
+    },
+    "runtimeVersion": {
+      "nullable": true,
+      "type": "string"
+    },
+    "sqliteVersion": {
+      "nullable": true,
+      "type": "string"
+    },
+    "startTime": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "startupPath": {
+      "nullable": true,
+      "type": "string"
+    },
+    "urlBase": {
+      "nullable": true,
+      "type": "string"
+    },
+    "version": {
+      "nullable": true,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

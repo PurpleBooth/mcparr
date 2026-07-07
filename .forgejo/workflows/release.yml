@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build, sign, and release
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust Toolchain
+        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install tools
+        run: |
+          cargo binstall --no-confirm --locked cocogitto
+          sudo apt-get update
+          sudo apt-get install -y gettext jq
+          sudo apt-get clean
+          curl -LO https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
+          chmod +x cosign-linux-amd64
+          sudo mv cosign-linux-amd64 /usr/local/bin/cosign
+
+      - name: Install zig
+        run: |
+          curl -L "https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz" -o /tmp/zig.tar.xz
+          tar -xf /tmp/zig.tar.xz -C /tmp
+          sudo install -m 755 /tmp/zig-linux-x86_64-0.13.0/zig /usr/local/bin/zig
+
+      - name: Install cargo-zigbuild
+        run: cargo binstall --no-confirm --locked cargo-zigbuild
+
+      - name: Add cross-compilation targets
+        run: |
+          rustup target add x86_64-apple-darwin
+          rustup target add x86_64-pc-windows-gnu
+
+      # Build every member binary for the host target. Each binary is copied
+      # out of the target directory and checksummed.
+      - name: Build Linux x86_64 binaries
+        run: |
+          cargo build --release --target x86_64-unknown-linux-gnu
+          for svc in lidarr sonarr radarr lazylibrarian sabnzbd qbittorrent prowlarr; do
+            cp "target/x86_64-unknown-linux-gnu/release/$svc" "./$svc-x86_64-unknown-linux-gnu"
+            chmod +x "./$svc-x86_64-unknown-linux-gnu"
+            sha256sum "./$svc-x86_64-unknown-linux-gnu" > "./$svc-x86_64-unknown-linux-gnu.sha256"
+          done
+
+      - name: Build macOS x86_64 binaries
+        id: build-macos
+        continue-on-error: true
+        run: |
+          cargo zigbuild --release --target x86_64-apple-darwin
+          for svc in lidarr sonarr radarr lazylibrarian sabnzbd qbittorrent prowlarr; do
+            cp "target/x86_64-apple-darwin/release/$svc" "./$svc-x86_64-apple-darwin"
+            chmod +x "./$svc-x86_64-apple-darwin"
+            sha256sum "./$svc-x86_64-apple-darwin" > "./$svc-x86_64-apple-darwin.sha256"
+          done
+
+      # Signing gate — every Linux and macOS binary is signed with cosign.
+      # cosign v3 writes the base64 signature to stdout and the verification
+      # material to --bundle, so each binary gets a .sig and a .bundle file.
+      - name: Sign binaries with cosign
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for binary in \
+              lidarr-x86_64-unknown-linux-gnu \
+              sonarr-x86_64-unknown-linux-gnu \
+              radarr-x86_64-unknown-linux-gnu \
+              lazylibrarian-x86_64-unknown-linux-gnu \
+              sabnzbd-x86_64-unknown-linux-gnu \
+              qbittorrent-x86_64-unknown-linux-gnu \
+              prowlarr-x86_64-unknown-linux-gnu \
+              lidarr-x86_64-apple-darwin \
+              sonarr-x86_64-apple-darwin \
+              radarr-x86_64-apple-darwin \
+              lazylibrarian-x86_64-apple-darwin \
+              sabnzbd-x86_64-apple-darwin \
+              qbittorrent-x86_64-apple-darwin \
+              prowlarr-x86_64-apple-darwin; do
+            if [ -f "$binary" ]; then
+              echo "Signing $binary"
+              cosign sign-blob \
+                --key env://COSIGN_KEY \
+                --bundle "$binary.bundle" \
+                --yes "$binary" > "$binary.sig"
+            fi
+          done
+
+      - name: Generate release notes
+        run: |
+          cog changelog --unified --at "$GITHUB_REF_NAME" > RELEASE_NOTES.md
+
+      - name: Create Codeberg release and upload assets
+        env:
+          CODEBERG_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RELEASE_NAME="${GITHUB_REF_NAME}"
+          RELEASE_BODY=$(jq -s -R '.' < RELEASE_NOTES.md)
+
+          RELEASE_RESPONSE=$(curl -s -X POST \
+            -H "Authorization: token ${CODEBERG_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "https://codeberg.org/api/v1/repos/${GITHUB_REPOSITORY}/releases" \
+            -d "{\"tag_name\":\"${RELEASE_NAME}\",\"name\":\"${RELEASE_NAME}\",\"body\":${RELEASE_BODY}}")
+
+          RELEASE_ID=$(echo "$RELEASE_RESPONSE" | jq -r '.id')
+
+          # Upload binaries, checksums, signatures, and bundles.
+          for file in \
+              lidarr-x86_64-* sonarr-x86_64-* radarr-x86_64-* \
+              lazylibrarian-x86_64-* sabnzbd-x86_64-* \
+              qbittorrent-x86_64-* prowlarr-x86_64-*; do
+            if [ -f "$file" ]; then
+              echo "Uploading $file"
+              curl -s -X POST \
+                -H "Authorization: token ${CODEBERG_TOKEN}" \
+                -F "attachment=@$file" \
+                "https://codeberg.org/api/v1/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets" > /dev/null
+            fi
+          done

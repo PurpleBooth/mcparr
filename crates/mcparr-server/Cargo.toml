@@ -1,0 +1,19 @@
+[package]
+name = "mcparr-server"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mcparr-auth.workspace = true
+miette.workspace = true
+rmcp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true
