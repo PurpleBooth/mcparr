@@ -4,6 +4,7 @@
 //! a running `qBittorrent` instance's Web `API` to MCP tool calls.
 
 use clap::Parser;
+#[cfg(feature = "transport-http")]
 use mcparr_auth::{AuthProvider, AuthValidation, TokenIssuer};
 use mcparr_client::OAuthConfig;
 use mcparr_config::{validate_api_key, validate_url};
@@ -128,6 +129,7 @@ async fn main() -> miette::Result<()> {
         });
     }
 
+    #[cfg_attr(not(feature = "transport-http"), allow(unused_mut))]
     let mut server_builder = match args.mode.as_str() {
         "read-only" | "readonly" => {
             McpServer::new_read_only("qbittorrent", env!("CARGO_PKG_VERSION"), tools)
@@ -142,8 +144,10 @@ async fn main() -> miette::Result<()> {
     // the OS already controls access via process ownership, and requiring
     // credentials would risk exposing them with no security benefit.
     // See docs/references/security-review.md item #3.
+    #[cfg(feature = "transport-http")]
     let is_http = matches!(args.transport.as_str(), "http" | "https");
 
+    #[cfg(feature = "transport-http")]
     if is_http {
         if let (Some(jwks_url), Some(issuer), Some(audience)) =
             (args.jwks_url, args.jwt_issuer, args.jwt_audience)
@@ -160,6 +164,7 @@ async fn main() -> miette::Result<()> {
         }
     }
 
+    #[cfg(feature = "transport-http")]
     let bind = match args.transport.as_str() {
         "http" => args.bind.unwrap_or_else(|| "127.0.0.1:0".to_string()),
         "https" => args.bind.unwrap_or_else(|| "0.0.0.0:8443".to_string()),
@@ -167,7 +172,9 @@ async fn main() -> miette::Result<()> {
     };
 
     let transport = match args.transport.as_str() {
+        #[cfg(feature = "transport-http")]
         "http" => Transport::Http { bind: bind.clone() },
+        #[cfg(feature = "transport-tls")]
         "https" => {
             let cert = args
                 .tls_cert
@@ -184,6 +191,7 @@ async fn main() -> miette::Result<()> {
         _ => Transport::Stdio,
     };
 
+    #[cfg(feature = "transport-http")]
     let oauth = if args.oauth_issuer
         && matches!(transport, Transport::Http { .. } | Transport::Https { .. })
     {
@@ -209,6 +217,19 @@ async fn main() -> miette::Result<()> {
         None
     };
 
-    serve(server_builder, TransportConfig { transport, oauth }).await?;
+    #[cfg(not(feature = "transport-http"))]
+    let _ = (&args.transport, &args.bind, &args.tls_cert, &args.tls_key);
+
+    #[cfg(feature = "transport-http")]
+    serve(
+        server_builder,
+        TransportConfig {
+            transport,
+            oauth,
+        },
+    )
+    .await?;
+    #[cfg(not(feature = "transport-http"))]
+    serve(server_builder, TransportConfig::new(transport)).await?;
     Ok(())
 }

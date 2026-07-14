@@ -39,6 +39,7 @@ fn example_bin() -> PathBuf {
 }
 
 /// Allocate a free TCP port by briefly binding to port 0.
+#[cfg(feature = "http")]
 fn free_port() -> u16 {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("should bind to 127.0.0.1:0");
     let port = listener
@@ -52,6 +53,7 @@ fn free_port() -> u16 {
 /// Poll until a TCP connection to `addr` succeeds.
 ///
 /// Uses `yield_now` between attempts — never calls `sleep`.
+#[cfg(feature = "http")]
 async fn wait_for_ready(addr: &str) {
     let connected = tokio::time::timeout(Duration::from_secs(15), async {
         loop {
@@ -97,6 +99,7 @@ fn tools_list_request(id: i64) -> String {
 /// that stays open via keep-alive pings, so `Response::text()` would block
 /// indefinitely.  Instead we consume `bytes_stream()` incrementally, scanning
 /// each chunk for a `data:` line containing valid JSON with a `jsonrpc` field.
+#[cfg(feature = "http")]
 async fn read_first_jsonrpc_event(resp: reqwest::Response) -> Value {
     let mut stream = resp.bytes_stream();
     let mut buf = String::new();
@@ -274,6 +277,7 @@ mod stdio_tests {
 // HTTP
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "http")]
 mod http_tests {
     use super::*;
 
@@ -418,6 +422,7 @@ mod http_tests {
 // HTTPS
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "tls")]
 mod https_tests {
     use super::*;
     use rcgen::{CertifiedKey, generate_simple_self_signed};

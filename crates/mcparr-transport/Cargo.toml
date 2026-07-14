@@ -10,19 +10,23 @@ description = "Transport layer (stdio, HTTP, HTTPS) for mcparr MCP servers"
 keywords = ["mcp", "model-context-protocol", "transport", "media-server"]
 categories = ["network-programming"]
 
+[features]
+default = ["stdio"]
+stdio = []
+http = ["dep:axum", "dep:axum-server", "rmcp/transport-streamable-http-server"]
+tls = ["http", "dep:rustls", "axum-server/tls-rustls"]
+
 [dependencies]
-axum.workspace = true
-axum-server.workspace = true
+axum = { workspace = true, optional = true }
+axum-server = { workspace = true, optional = true }
 mcparr-auth.workspace = true
 miette.workspace = true
 rmcp.workspace = true
-rustls.workspace = true
-rustls-pemfile.workspace = true
+rustls = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
-tower.workspace = true
 
 [dev-dependencies]
 futures = "0.3"

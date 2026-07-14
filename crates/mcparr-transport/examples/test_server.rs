@@ -10,7 +10,6 @@
 //! - `MCPARR_TOKEN_HEADER` / `MCPARR_TOKEN_VALUE` — static-token auth
 //! - `MCPARR_OAUTH` — if set, attach an ephemeral `JWT` issuer
 
-use mcparr_auth::StaticTokenAuthenticator;
 use mcparr_mock::MockServer;
 use mcparr_server::McpServer;
 use mcparr_tools::SabnzbdTools;
@@ -37,10 +36,13 @@ async fn main() -> miette::Result<()> {
         std::env::var("MCPARR_TOKEN_HEADER"),
         std::env::var("MCPARR_TOKEN_VALUE"),
     ) {
-        server = server.with_authenticator(StaticTokenAuthenticator::new(header, value));
+        server = server.with_authenticator(
+            mcparr_auth::StaticTokenAuthenticator::new(header, value),
+        );
     }
 
     // OAuth issuer (optional).
+    #[cfg(feature = "http")]
     let oauth = if std::env::var("MCPARR_OAUTH").is_ok() {
         let issuer = mcparr_auth::TokenIssuer::new("https://mcp.test", "mcparr")
             .expect("token issuer should construct");
@@ -50,14 +52,18 @@ async fn main() -> miette::Result<()> {
     } else {
         None
     };
+    #[cfg(not(feature = "http"))]
+    let oauth: Option<std::convert::Infallible> = None;
 
     let transport = match std::env::var("MCPARR_TRANSPORT")
         .unwrap_or_else(|_| "stdio".to_string())
         .as_str()
     {
+        #[cfg(feature = "http")]
         "http" => Transport::Http {
             bind: std::env::var("MCPARR_BIND").unwrap_or_else(|_| "127.0.0.1:0".to_string()),
         },
+        #[cfg(feature = "tls")]
         "https" => Transport::Https {
             bind: std::env::var("MCPARR_BIND").unwrap_or_else(|_| "127.0.0.1:0".to_string()),
             cert: std::env::var("MCPARR_TLS_CERT").expect("MCPARR_TLS_CERT required for https"),
@@ -66,8 +72,15 @@ async fn main() -> miette::Result<()> {
         _ => Transport::Stdio,
     };
 
-    let config = TransportConfig { transport, oauth };
-
-    serve(server, config).await?;
+    #[cfg(feature = "http")]
+    {
+        let config = TransportConfig { transport, oauth };
+        serve(server, config).await?;
+    }
+    #[cfg(not(feature = "http"))]
+    {
+        let _ = oauth;
+        serve(server, TransportConfig::new(transport)).await?;
+    }
     Ok(())
 }

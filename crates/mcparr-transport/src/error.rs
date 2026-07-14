@@ -7,6 +7,7 @@ use thiserror::Error;
 #[derive(Debug, Error, Diagnostic)]
 pub enum TransportError {
     /// The `TCP` listener could not be bound to the requested address.
+    #[cfg(feature = "http")]
     #[error("failed to bind to {addr}: {err}")]
     #[diagnostic(
         code(mcparr::transport::bind),
@@ -20,6 +21,7 @@ pub enum TransportError {
     },
 
     /// A `TLS` certificate file could not be read or parsed.
+    #[cfg(feature = "tls")]
     #[error("failed to load TLS certificate from {path}: {err}")]
     #[diagnostic(
         code(mcparr::transport::tls_cert),
@@ -33,6 +35,7 @@ pub enum TransportError {
     },
 
     /// A `TLS` private key file could not be read or parsed.
+    #[cfg(feature = "tls")]
     #[error("failed to load TLS private key from {path}: {err}")]
     #[diagnostic(
         code(mcparr::transport::tls_key),

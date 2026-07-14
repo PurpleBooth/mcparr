@@ -22,5 +22,11 @@ miette.workspace = true
 rmcp.workspace = true
 tokio.workspace = true
 
+[features]
+default = ["transport-stdio"]
+transport-stdio = ["mcparr-transport/stdio"]
+transport-http = ["mcparr-transport/http"]
+transport-tls = ["transport-http", "mcparr-transport/tls"]
+
 [lints]
 workspace = true
