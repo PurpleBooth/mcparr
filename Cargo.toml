@@ -36,6 +36,7 @@ rust-version = "1.85"
 [workspace.dependencies]
 axum = "0.8"
 axum-server = { version = "0.8", features = ["tls-rustls"] }
+base64 = "0.22"
 jsonwebtoken = { version = "10", features = ["rust_crypto"] }
 clap = { version = "4", features = ["derive", "env"] }
 ipnet = "2"

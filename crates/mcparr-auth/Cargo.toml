@@ -11,7 +11,7 @@ keywords = ["mcp", "model-context-protocol", "oidc", "jwks", "jwt"]
 categories = ["authentication", "web-programming"]
 
 [dependencies]
-base64 = "0.22"
+base64.workspace = true
 chrono = "0.4"
 ipnet.workspace = true
 jsonwebtoken.workspace = true

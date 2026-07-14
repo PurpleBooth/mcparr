@@ -26,6 +26,7 @@
 
 use std::net::IpAddr;
 use std::sync::Arc;
+use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use ipnet::IpNet;
@@ -40,7 +41,7 @@ const JWKS_CACHE_TTL: Duration = Duration::from_mins(5);
 /// `CIDR` blocks that a `JWKS` endpoint must **not** resolve into.
 ///
 /// Mirrors the ranges enumerated in the `MCP` Security Best Practices `SSRF`
-/// guidance. Kept as a `const` slice so the check is branchless and cheap.
+/// guidance.
 const BLOCKED_RANGES: &[&str] = &[
     "10.0.0.0/8",
     "172.16.0.0/12",
@@ -50,6 +51,24 @@ const BLOCKED_RANGES: &[&str] = &[
     "fc00::/7",
     "fe80::/10",
 ];
+
+/// Pre-parsed [`BLOCKED_RANGES`], converted to [`IpNet`] once at first use.
+///
+/// The source table holds compile-time constants known to be valid `CIDR`
+/// strings; parsing them here — at initialisation time — lets the hot path
+/// iterate over already-parsed networks instead of re-parsing on every check.
+/// If the table is ever edited incorrectly this `panic`s exactly once on first
+/// access, surfacing the programmer error immediately.
+static BLOCKED_NETS: LazyLock<Vec<IpNet>> = LazyLock::new(|| {
+    BLOCKED_RANGES
+        .iter()
+        .map(|range| {
+            range
+                .parse::<IpNet>()
+                .unwrap_or_else(|_| panic!("BLOCKED_RANGES entry '{range}' is not valid CIDR"))
+        })
+        .collect()
+});
 
 /// Configuration for the `SSRF` guard.
 ///
@@ -93,13 +112,7 @@ impl SsrfConfig {
 
 /// Returns `Ok(())` if `addr` does not fall in any blocked range.
 fn check_ip(addr: IpAddr) -> Result<(), AuthError> {
-    for range in BLOCKED_RANGES {
-        // SAFETY-ish: the entries are compile-time constants known to be valid
-        // CIDR strings, but parse defensively to avoid a panic if someone edits
-        // the table incorrectly.
-        let net: IpNet = range
-            .parse()
-            .expect("BLOCKED_RANGES must be valid CIDR literals");
+    for net in BLOCKED_NETS.iter() {
         if net.contains(&addr) {
             return Err(AuthError::JwksFetch {
                 url: addr.to_string(),
@@ -159,7 +172,7 @@ struct CachedJwks {
 
 /// An async client that fetches and caches `JWKS` from an `OIDC` provider.
 #[derive(Debug)]
-pub struct JwksClient {
+pub(crate) struct JwksClient {
     /// The `JWKS` endpoint `URL`.
     url: String,
     /// The cached key set.
@@ -173,7 +186,7 @@ pub struct JwksClient {
 impl JwksClient {
     /// Construct a new [`JwksClient`] with a custom [`SsrfConfig`].
     #[must_use]
-    pub fn with_ssrf_config(url: impl Into<String>, ssrf: SsrfConfig) -> Self {
+    pub(crate) fn with_ssrf_config(url: impl Into<String>, ssrf: SsrfConfig) -> Self {
         Self {
             url: url.into(),
             cached: RwLock::new(None),
