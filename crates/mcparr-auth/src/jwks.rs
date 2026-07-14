@@ -171,15 +171,6 @@ pub struct JwksClient {
 }
 
 impl JwksClient {
-    /// Construct a new [`JwksClient`] pointed at `url`.
-    ///
-    /// Uses the strictest [`SsrfConfig`] (no allowlist). Use
-    /// [`JwksClient::with_ssrf_config`] to permit `localhost` in development.
-    #[must_use]
-    pub fn new(url: impl Into<String>) -> Self {
-        Self::with_ssrf_config(url, SsrfConfig::default())
-    }
-
     /// Construct a new [`JwksClient`] with a custom [`SsrfConfig`].
     #[must_use]
     pub fn with_ssrf_config(url: impl Into<String>, ssrf: SsrfConfig) -> Self {
@@ -348,7 +339,8 @@ mod ssrf_tests {
 
     #[tokio::test]
     async fn rejects_ip_literal_in_blocked_range() {
-        let client = JwksClient::new("http://10.0.0.1/jwks.json");
+        let client =
+            JwksClient::with_ssrf_config("http://10.0.0.1/jwks.json", SsrfConfig::default());
         let err = client.refresh().await.expect_err("10.x should be blocked");
         assert!(
             matches!(err, AuthError::JwksFetch { .. }),
@@ -358,7 +350,8 @@ mod ssrf_tests {
 
     #[tokio::test]
     async fn rejects_loopback_ip_literal_without_allowlist() {
-        let client = JwksClient::new("http://127.0.0.1:8080/jwks.json");
+        let client =
+            JwksClient::with_ssrf_config("http://127.0.0.1:8080/jwks.json", SsrfConfig::default());
         let err = client
             .refresh()
             .await
@@ -371,7 +364,8 @@ mod ssrf_tests {
 
     #[tokio::test]
     async fn rejects_link_local_ip_literal() {
-        let client = JwksClient::new("http://169.254.169.254/jwks.json");
+        let client =
+            JwksClient::with_ssrf_config("http://169.254.169.254/jwks.json", SsrfConfig::default());
         let err = client
             .refresh()
             .await
