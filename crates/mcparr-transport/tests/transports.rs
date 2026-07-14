@@ -108,9 +108,10 @@ async fn read_first_jsonrpc_event(resp: reqwest::Response) -> Value {
             for line in buf.lines() {
                 if let Some(data) = line.trim().strip_prefix("data:")
                     && let Ok(v) = serde_json::from_str::<Value>(data.trim())
-                        && v.get("jsonrpc").is_some() {
-                            return v;
-                        }
+                    && v.get("jsonrpc").is_some()
+                {
+                    return v;
+                }
             }
         }
         panic!("SSE stream ended without a JSON-RPC message; buffered:\n{buf}");
