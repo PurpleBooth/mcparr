@@ -98,6 +98,11 @@ Per-tool tests:
 - [list_authors](docs/tasks/tool-lazylibrarian-authors.md) — list all authors
   from `LazyLibrarian`
 
+## Architecture
+
+For a deep dive into the project's intention, component diagram, and design
+principles, see the [architecture documentation](docs/architecture.md).
+
 ## License
 
 This project is released into the public domain via the
