@@ -2,6 +2,13 @@
 name = "mcparr-server"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Shared MCP server traits and types for the mcparr media-server toolkit"
+keywords = ["mcp", "model-context-protocol", "media-server"]
+categories = ["api-bindings"]
 
 [dependencies]
 mcparr-auth.workspace = true
