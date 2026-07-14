@@ -120,11 +120,9 @@ impl BazarrTools {
         self.client = self.client.with_oauth(TokenManager::new(config));
         self
     }
-}
 
-impl ToolHandler for BazarrTools {
-    #[allow(clippy::too_many_lines)]
-    fn tools(&self) -> Vec<Tool> {
+    /// Definitions for all read-only query tools.
+    fn query_tools() -> Vec<Tool> {
         vec![
             arg_tool(
                 LIST_EPISODES,
@@ -177,6 +175,12 @@ impl ToolHandler for BazarrTools {
                 SYSTEM_RELEASES,
                 "Fetch the latest Bazarr releases from GitHub.",
             ),
+        ]
+    }
+
+    /// Definitions for all mutating media-management tools.
+    fn management_tools() -> Vec<Tool> {
+        vec![
             arg_tool(
                 DOWNLOAD_EPISODE_SUBTITLE,
                 "Search and download a subtitle for a specific episode in Bazarr.",
@@ -219,6 +223,14 @@ impl ToolHandler for BazarrTools {
             ),
         ]
     }
+}
+
+impl ToolHandler for BazarrTools {
+    fn tools(&self) -> Vec<Tool> {
+        let mut tools = Self::query_tools();
+        tools.append(&mut Self::management_tools());
+        tools
+    }
 
     fn category(&self, name: &str) -> ToolCategory {
         match name {
@@ -233,7 +245,6 @@ impl ToolHandler for BazarrTools {
         }
     }
 
-    #[allow(clippy::too_many_lines)]
     fn call(
         &self,
         name: &str,
@@ -273,135 +284,168 @@ impl ToolHandler for BazarrTools {
                     crate::json_result(client.search(&query).await)
                 }
                 SYSTEM_RELEASES => crate::json_result(client.system_releases().await),
-                DOWNLOAD_EPISODE_SUBTITLE => {
-                    let raw = require_string_arg(args.as_ref(), "seriesid")?;
-                    let parts: Vec<&str> = raw.split(',').collect();
-                    if parts.len() < 3 {
-                        return Err(err_content(
-                            "expected: seriesid,episodeid,language[,forced][,hi]",
-                        ));
-                    }
-                    let series_id: i64 = parts[0]
-                        .parse()
-                        .map_err(|_| err_content("seriesid must be a number"))?;
-                    let episode_id: i64 = parts[1]
-                        .parse()
-                        .map_err(|_| err_content("episodeid must be a number"))?;
-                    let language = parts[2];
-                    let forced = parts.get(3).is_some_and(|v| parse_bool(v));
-                    let hi = parts.get(4).is_some_and(|v| parse_bool(v));
-                    client
-                        .download_episode_subtitle(series_id, episode_id, language, forced, hi)
-                        .await
-                        .map_err(|e| err_content(&e))?;
-                    Ok(json_content(
-                        &serde_json::json!({"result": "download queued"}),
-                    ))
-                }
-                DOWNLOAD_MOVIE_SUBTITLE => {
-                    let raw = require_string_arg(args.as_ref(), "radarrid")?;
-                    let parts: Vec<&str> = raw.split(',').collect();
-                    if parts.len() < 2 {
-                        return Err(err_content("expected: radarrid,language[,forced][,hi]"));
-                    }
-                    let radarr_id: i64 = parts[0]
-                        .parse()
-                        .map_err(|_| err_content("radarrid must be a number"))?;
-                    let language = parts[1];
-                    let forced = parts.get(2).is_some_and(|v| parse_bool(v));
-                    let hi = parts.get(3).is_some_and(|v| parse_bool(v));
-                    client
-                        .download_movie_subtitle(radarr_id, language, forced, hi)
-                        .await
-                        .map_err(|e| err_content(&e))?;
-                    Ok(json_content(
-                        &serde_json::json!({"result": "download queued"}),
-                    ))
-                }
-                DELETE_EPISODE_SUBTITLE => {
-                    let raw = require_string_arg(args.as_ref(), "seriesid")?;
-                    let parts: Vec<&str> = raw.split(',').collect();
-                    if parts.len() < 6 {
-                        return Err(err_content(
-                            "expected: seriesid,episodeid,language,forced,hi,path",
-                        ));
-                    }
-                    let series_id: i64 = parts[0]
-                        .parse()
-                        .map_err(|_| err_content("seriesid must be a number"))?;
-                    let episode_id: i64 = parts[1]
-                        .parse()
-                        .map_err(|_| err_content("episodeid must be a number"))?;
-                    let language = parts[2];
-                    let forced = parse_bool(parts[3]);
-                    let hi = parse_bool(parts[4]);
-                    let path = parts[5];
-                    client
-                        .delete_episode_subtitle(series_id, episode_id, language, forced, hi, path)
-                        .await
-                        .map_err(|e| err_content(&e))?;
-                    Ok(json_content(&serde_json::json!({"result": "deleted"})))
-                }
-                DELETE_MOVIE_SUBTITLE => {
-                    let raw = require_string_arg(args.as_ref(), "radarrid")?;
-                    let parts: Vec<&str> = raw.split(',').collect();
-                    if parts.len() < 5 {
-                        return Err(err_content("expected: radarrid,language,forced,hi,path"));
-                    }
-                    let radarr_id: i64 = parts[0]
-                        .parse()
-                        .map_err(|_| err_content("radarrid must be a number"))?;
-                    let language = parts[1];
-                    let forced = parse_bool(parts[2]);
-                    let hi = parse_bool(parts[3]);
-                    let path = parts[4];
-                    client
-                        .delete_movie_subtitle(radarr_id, language, forced, hi, path)
-                        .await
-                        .map_err(|e| err_content(&e))?;
-                    Ok(json_content(&serde_json::json!({"result": "deleted"})))
-                }
-                SERIES_ACTION => {
-                    let raw = require_string_arg(args.as_ref(), "seriesid")?;
-                    let parts: Vec<&str> = raw.split(',').collect();
-                    if parts.len() < 2 {
-                        return Err(err_content("expected: seriesid,action"));
-                    }
-                    let series_id: i64 = parts[0]
-                        .parse()
-                        .map_err(|_| err_content("seriesid must be a number"))?;
-                    let action = parts[1];
-                    client
-                        .series_action(series_id, action)
-                        .await
-                        .map_err(|e| err_content(&e))?;
-                    Ok(json_content(
-                        &serde_json::json!({"result": "action triggered"}),
-                    ))
-                }
-                MOVIE_ACTION => {
-                    let raw = require_string_arg(args.as_ref(), "radarrid")?;
-                    let parts: Vec<&str> = raw.split(',').collect();
-                    if parts.len() < 2 {
-                        return Err(err_content("expected: radarrid,action"));
-                    }
-                    let radarr_id: i64 = parts[0]
-                        .parse()
-                        .map_err(|_| err_content("radarrid must be a number"))?;
-                    let action = parts[1];
-                    client
-                        .movie_action(radarr_id, action)
-                        .await
-                        .map_err(|e| err_content(&e))?;
-                    Ok(json_content(
-                        &serde_json::json!({"result": "action triggered"}),
-                    ))
-                }
+                // ---- Mutating tools with argument parsing ----
+                DOWNLOAD_EPISODE_SUBTITLE => download_episode_subtitle(client, args.as_ref()).await,
+                DOWNLOAD_MOVIE_SUBTITLE => download_movie_subtitle(client, args.as_ref()).await,
+                DELETE_EPISODE_SUBTITLE => delete_episode_subtitle(client, args.as_ref()).await,
+                DELETE_MOVIE_SUBTITLE => delete_movie_subtitle(client, args.as_ref()).await,
+                SERIES_ACTION => series_action(client, args.as_ref()).await,
+                MOVIE_ACTION => movie_action(client, args.as_ref()).await,
                 RESET_PROVIDERS => crate::json_result(client.reset_providers().await),
                 other => Err(err_content(&format!("unknown tool: {other}"))),
             }
         }
     }
+}
+
+// ---- Helpers for mutating tools (parse + execute) ----
+
+async fn download_episode_subtitle(
+    client: &BazarrClient,
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> ToolOutput {
+    let raw = require_string_arg(args, "seriesid")?;
+    let parts: Vec<&str> = raw.split(',').collect();
+    if parts.len() < 3 {
+        return Err(err_content(
+            "expected: seriesid,episodeid,language[,forced][,hi]",
+        ));
+    }
+    let series_id: i64 = parts[0]
+        .parse()
+        .map_err(|_| err_content("seriesid must be a number"))?;
+    let episode_id: i64 = parts[1]
+        .parse()
+        .map_err(|_| err_content("episodeid must be a number"))?;
+    let language = parts[2];
+    let forced = parts.get(3).is_some_and(|v| parse_bool(v));
+    let hi = parts.get(4).is_some_and(|v| parse_bool(v));
+    client
+        .download_episode_subtitle(series_id, episode_id, language, forced, hi)
+        .await
+        .map_err(|e| err_content(&e))?;
+    Ok(json_content(
+        &serde_json::json!({"result": "download queued"}),
+    ))
+}
+
+async fn download_movie_subtitle(
+    client: &BazarrClient,
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> ToolOutput {
+    let raw = require_string_arg(args, "radarrid")?;
+    let parts: Vec<&str> = raw.split(',').collect();
+    if parts.len() < 2 {
+        return Err(err_content("expected: radarrid,language[,forced][,hi]"));
+    }
+    let radarr_id: i64 = parts[0]
+        .parse()
+        .map_err(|_| err_content("radarrid must be a number"))?;
+    let language = parts[1];
+    let forced = parts.get(2).is_some_and(|v| parse_bool(v));
+    let hi = parts.get(3).is_some_and(|v| parse_bool(v));
+    client
+        .download_movie_subtitle(radarr_id, language, forced, hi)
+        .await
+        .map_err(|e| err_content(&e))?;
+    Ok(json_content(
+        &serde_json::json!({"result": "download queued"}),
+    ))
+}
+
+async fn delete_episode_subtitle(
+    client: &BazarrClient,
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> ToolOutput {
+    let raw = require_string_arg(args, "seriesid")?;
+    let parts: Vec<&str> = raw.split(',').collect();
+    if parts.len() < 6 {
+        return Err(err_content(
+            "expected: seriesid,episodeid,language,forced,hi,path",
+        ));
+    }
+    let series_id: i64 = parts[0]
+        .parse()
+        .map_err(|_| err_content("seriesid must be a number"))?;
+    let episode_id: i64 = parts[1]
+        .parse()
+        .map_err(|_| err_content("episodeid must be a number"))?;
+    let language = parts[2];
+    let forced = parse_bool(parts[3]);
+    let hi = parse_bool(parts[4]);
+    let path = parts[5];
+    client
+        .delete_episode_subtitle(series_id, episode_id, language, forced, hi, path)
+        .await
+        .map_err(|e| err_content(&e))?;
+    Ok(json_content(&serde_json::json!({"result": "deleted"})))
+}
+
+async fn delete_movie_subtitle(
+    client: &BazarrClient,
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> ToolOutput {
+    let raw = require_string_arg(args, "radarrid")?;
+    let parts: Vec<&str> = raw.split(',').collect();
+    if parts.len() < 5 {
+        return Err(err_content("expected: radarrid,language,forced,hi,path"));
+    }
+    let radarr_id: i64 = parts[0]
+        .parse()
+        .map_err(|_| err_content("radarrid must be a number"))?;
+    let language = parts[1];
+    let forced = parse_bool(parts[2]);
+    let hi = parse_bool(parts[3]);
+    let path = parts[4];
+    client
+        .delete_movie_subtitle(radarr_id, language, forced, hi, path)
+        .await
+        .map_err(|e| err_content(&e))?;
+    Ok(json_content(&serde_json::json!({"result": "deleted"})))
+}
+
+/// Parse `<arg_name>,action` from the arguments map.
+fn parse_action(
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+    arg_name: &str,
+) -> Result<(i64, String), Vec<rmcp::model::Content>> {
+    let raw = require_string_arg(args, arg_name)?;
+    let parts: Vec<&str> = raw.split(',').collect();
+    if parts.len() < 2 {
+        return Err(err_content(&format!("expected: {arg_name},action")));
+    }
+    let id: i64 = parts[0]
+        .parse()
+        .map_err(|_| err_content(&format!("{arg_name} must be a number")))?;
+    Ok((id, parts[1].to_string()))
+}
+
+async fn series_action(
+    client: &BazarrClient,
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> ToolOutput {
+    let (series_id, action) = parse_action(args, "seriesid")?;
+    client
+        .series_action(series_id, &action)
+        .await
+        .map_err(|e| err_content(&e))?;
+    Ok(json_content(
+        &serde_json::json!({"result": "action triggered"}),
+    ))
+}
+
+async fn movie_action(
+    client: &BazarrClient,
+    args: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> ToolOutput {
+    let (radarr_id, action) = parse_action(args, "radarrid")?;
+    client
+        .movie_action(radarr_id, &action)
+        .await
+        .map_err(|e| err_content(&e))?;
+    Ok(json_content(
+        &serde_json::json!({"result": "action triggered"}),
+    ))
 }
 
 /// Extract a numeric `ID` from the arguments map under the key `"seriesid"`,

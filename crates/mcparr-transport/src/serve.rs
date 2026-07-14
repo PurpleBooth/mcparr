@@ -332,8 +332,10 @@ mod tests {
             .expect("body should be collectable");
         let v: serde_json::Value =
             serde_json::from_slice(&bytes).expect("body should be valid JSON");
-        v.get("error")
-            .and_then(|e| e.as_str()).map_or_else(|| panic!("response missing 'error' field: {v}"), String::from)
+        v.get("error").and_then(|e| e.as_str()).map_or_else(
+            || panic!("response missing 'error' field: {v}"),
+            String::from,
+        )
     }
 
     fn test_issuer() -> mcparr_auth::TokenIssuer {

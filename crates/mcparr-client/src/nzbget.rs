@@ -24,20 +24,15 @@ struct RpcRequest<'a> {
 }
 
 /// `JSON-RPC` 1.0 response envelope returned by `NZBGet`.
+///
+/// Only the `result` field is retained; `error` and `id` are always
+/// present in real responses but never read (serde ignores unrecognised
+/// fields by default, so omitting them is safe).
 #[derive(Deserialize)]
 struct RpcResponse {
     /// The method result — may be an array, object, number, string, or
     /// boolean depending on the method called.
     result: Value,
-    /// `RPC` error, if any. `NZBGet` typically returns `null` for the
-    /// `error` field and signals failures via the `result` field.
-    #[serde(default)]
-    #[allow(dead_code)]
-    error: Value,
-    /// Echoed request identifier.
-    #[serde(default)]
-    #[allow(dead_code)]
-    id: Value,
 }
 
 /// Typed `HTTP` client for an `NZBGet` upstream.

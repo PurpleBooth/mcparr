@@ -20,7 +20,9 @@ use serde_json::Value;
 
 use crate::error::ClientError;
 use crate::oauth::TokenManager;
-use crate::url_builder::{build_query_url, build_url};
+use crate::url_builder::build_query_url;
+#[cfg(test)]
+use crate::url_builder::build_url;
 
 /// Header name used by `Bazarr` for `API`-key authentication.
 ///
@@ -795,9 +797,9 @@ fn bool_str(value: bool) -> String {
 
 /// Build a plain `URL` for `<base>/api/<path>` without query parameters.
 ///
-/// Currently unused in production code but useful for testing the `URL`
-/// builder and kept for parity with other clients.
-#[allow(dead_code)]
+/// Test-only helper used by the `build_simple_api_url` test module to verify
+/// the `URL` builder directly.
+#[cfg(test)]
 fn build_simple_api_url(base: &str, path: &str) -> Result<url::Url, ClientError> {
     let full_path = format!("{API_PREFIX}/{path}");
     Ok(build_url(base, &full_path)?)
