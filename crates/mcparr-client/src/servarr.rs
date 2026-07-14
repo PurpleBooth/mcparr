@@ -16,6 +16,19 @@ use crate::url_builder::{build_query_url, build_url};
 /// When the upstream is behind an `OAuth2` proxy, a [`TokenManager`] may be
 /// attached via [`ServarrClient::with_oauth`] to add a `Bearer` token to every
 /// request.
+///
+/// # Example
+///
+/// ```no_run
+/// # async fn run() -> Result<(), mcparr_client::ClientError> {
+/// use mcparr_client::ServarrClient;
+///
+/// let client = ServarrClient::new("http://localhost:8989", "secret-key");
+/// let status = client.system_status().await?;
+/// println!("{}", status.app_name);
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Clone)]
 pub struct ServarrClient {
     /// Configured base `URL` of the upstream instance (no trailing slash).
