@@ -35,7 +35,7 @@ use tokio::sync::RwLock;
 use crate::error::AuthError;
 
 /// How long to cache the `JWKS` before re-fetching.
-const JWKS_CACHE_TTL: Duration = Duration::from_mins(5);
+const JWKS_CACHE_TTL: Duration = Duration::from_secs(5 * 60);
 
 /// `CIDR` blocks that a `JWKS` endpoint must **not** resolve into.
 ///
