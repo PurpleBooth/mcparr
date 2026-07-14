@@ -21,6 +21,7 @@ members = [
     "crates/mylar",
     "crates/kapowarr",
     "crates/bazarr",
+    "crates/bazarr-docs-helper",
     "crates/nzbget",
     "crates/readarr",
     "crates/whisparr",
