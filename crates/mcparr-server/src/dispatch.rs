@@ -218,12 +218,10 @@ impl<H: ToolHandler> ServerHandler for McpServer<H> {
                 // We must therefore read credentials from `context.meta`, not
                 // from `request.meta` (which is always `None` on the wire).
                 for (key, value) in &context.meta.0 {
-                    eprintln!("[DEBUG] context.meta key={key} value={value:?}");
                     if let Some(s) = value.as_str() {
                         creds = creds.with_meta(key.clone(), s.to_string());
                     }
                 }
-                eprintln!("[DEBUG] creds.meta = {:?}", creds.meta);
 
                 let mut last_error = None;
                 for auth in &authenticators {
