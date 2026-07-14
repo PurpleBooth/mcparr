@@ -16,6 +16,19 @@ use crate::error::ClientError;
 ///
 /// Returns [`ClientError::BadStatus`] when the upstream replies with a
 /// non-success `HTTP` status.
+///
+/// # Example
+///
+/// ```no_run
+/// # async fn run() -> Result<(), mcparr_client::ClientError> {
+/// use mcparr_client::ensure_success;
+///
+/// let response = reqwest::get("http://localhost:8989/api/v3/system/status").await?;
+/// let response = ensure_success(response).await?;
+/// println!("status: {}", response.status());
+/// # Ok(())
+/// # }
+/// ```
 pub async fn ensure_success(response: reqwest::Response) -> Result<reqwest::Response, ClientError> {
     if response.status().is_success() {
         Ok(response)

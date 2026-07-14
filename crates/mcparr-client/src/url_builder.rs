@@ -46,6 +46,16 @@ pub enum UrlBuildError {
 ///
 /// Returns [`UrlBuildError::InvalidBase`] if `base` is not a valid `URL`, or
 /// [`UrlBuildError::NonHttpScheme`] if the scheme is not `http` or `https`.
+///
+/// # Example
+///
+/// ```
+/// use mcparr_client::build_url;
+///
+/// let url = build_url("http://localhost:8989", "/api/v3/system/status")?;
+/// assert_eq!(url.as_str(), "http://localhost:8989/api/v3/system/status");
+/// # Ok::<(), mcparr_client::UrlBuildError>(())
+/// ```
 pub fn build_url(base: &str, path: &str) -> Result<Url, UrlBuildError> {
     let mut url = Url::parse(base)?;
     let scheme = url.scheme().to_lowercase();
@@ -67,6 +77,20 @@ pub fn build_url(base: &str, path: &str) -> Result<Url, UrlBuildError> {
 ///
 /// Returns [`UrlBuildError::InvalidBase`] if `base` is not a valid `URL`, or
 /// [`UrlBuildError::NonHttpScheme`] if the scheme is not `http` or `https`.
+///
+/// # Example
+///
+/// ```
+/// use mcparr_client::build_query_url;
+///
+/// let url = build_query_url(
+///     "http://localhost:8989",
+///     "/api/v3/search",
+///     &[("q", "doctor who")],
+/// )?;
+/// assert_eq!(url.as_str(), "http://localhost:8989/api/v3/search?q=doctor+who");
+/// # Ok::<(), mcparr_client::UrlBuildError>(())
+/// ```
 pub fn build_query_url(
     base: &str,
     path: &str,

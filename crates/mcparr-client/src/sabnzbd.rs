@@ -14,6 +14,19 @@ use crate::url_builder::build_query_url;
 /// login step is required. When the upstream is behind an `OAuth2` proxy, a
 /// [`TokenManager`] may be attached via [`SabnzbdClient::with_oauth`] to add a
 /// `Bearer` token to every request.
+///
+/// # Example
+///
+/// ```no_run
+/// # async fn run() -> Result<(), mcparr_client::ClientError> {
+/// use mcparr_client::SabnzbdClient;
+///
+/// let client = SabnzbdClient::new("http://localhost:8080", "secret-key");
+/// let queue = client.queue().await?;
+/// println!("{}", queue.speed);
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Clone)]
 pub struct SabnzbdClient {
     /// Configured base `URL` of the upstream instance (no trailing slash).

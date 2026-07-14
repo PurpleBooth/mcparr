@@ -44,6 +44,23 @@ struct RpcResponse {
 /// the upstream sits behind an `OAuth2` proxy, a [`TokenManager`] may be
 /// attached via [`NzbgetClient::with_oauth`] to add a `Bearer` token alongside
 /// the basic-auth header.
+///
+/// # Example
+///
+/// ```no_run
+/// # async fn run() -> Result<(), mcparr_client::ClientError> {
+/// use mcparr_client::NzbgetClient;
+///
+/// let client = NzbgetClient::new(
+///     "http://localhost:6789/jsonrpc",
+///     "nzbget",
+///     "tegbzn6789",
+/// );
+/// let status = client.status().await?;
+/// println!("{status}");
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Clone)]
 pub struct NzbgetClient {
     /// Full `URL` of the `JSON-RPC` endpoint, including the `/jsonrpc` path
