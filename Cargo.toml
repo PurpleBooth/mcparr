@@ -28,6 +28,10 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+license = "Unlicense"
+repository = "https://codeberg.org/PurpleBooth/mcparr"
+homepage = "https://codeberg.org/PurpleBooth/mcparr"
+rust-version = "1.85"
 
 [workspace.dependencies]
 axum = "0.8"

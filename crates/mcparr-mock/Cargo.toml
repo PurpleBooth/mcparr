@@ -2,6 +2,13 @@
 name = "mcparr-mock"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "In-process mock HTTP servers for mcparr integration tests"
+keywords = ["mcp", "model-context-protocol", "mock", "test"]
+categories = ["development-tools::testing"]
 
 [dependencies]
 axum.workspace = true
