@@ -2,6 +2,13 @@
 name = "whisparr"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Whisparr (adult content manager, Servarr family) MCP server bridging its REST API to tool calls"
+keywords = ["mcp", "model-context-protocol", "whisparr", "media-server"]
+categories = ["command-line-utilities"]
 
 [dependencies]
 clap.workspace = true

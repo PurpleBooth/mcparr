@@ -2,6 +2,13 @@
 name = "mcparr-transport"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Transport layer (stdio, HTTP, HTTPS) for mcparr MCP servers"
+keywords = ["mcp", "model-context-protocol", "transport", "media-server"]
+categories = ["network-programming"]
 
 [dependencies]
 axum.workspace = true

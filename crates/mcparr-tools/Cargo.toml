@@ -2,6 +2,13 @@
 name = "mcparr-tools"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Service-specific MCP tool definitions wrapping typed clients for media servers"
+keywords = ["mcp", "model-context-protocol", "media-server", "tools"]
+categories = ["api-bindings"]
 
 [dependencies]
 mcparr-client.workspace = true

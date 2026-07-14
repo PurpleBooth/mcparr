@@ -2,6 +2,13 @@
 name = "mcparr-config"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Shared configuration validation for the mcparr MCP server family"
+keywords = ["mcp", "model-context-protocol", "config"]
+categories = ["config"]
 
 [dependencies]
 miette.workspace = true
