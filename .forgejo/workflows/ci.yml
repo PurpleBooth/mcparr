@@ -12,7 +12,7 @@ env:
 jobs:
   test:
     name: Test
-    runs-on: codeberg-small
+    runs-on: codeberg-medium
     strategy:
       matrix:
         rust: [stable, beta, nightly]
@@ -32,7 +32,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: codeberg-small
+    runs-on: codeberg-medium
     strategy:
       matrix:
         rust: [stable, beta, nightly]
@@ -126,7 +126,7 @@ jobs:
 
   specdown:
     name: Specdown
-    runs-on: codeberg-small
+    runs-on: codeberg-medium
     steps:
       - uses: actions/checkout@v4
 
