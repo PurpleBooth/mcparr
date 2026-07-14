@@ -19,7 +19,9 @@ mod dispatch;
 pub use dispatch::McpServer;
 
 use mcparr_client::OAuthConfig;
+use miette::Diagnostic;
 use rmcp::model::{Content, Tool};
+use thiserror::Error;
 
 /// A tool handler that can be configured with an [`OAuthConfig`].
 ///
@@ -120,5 +122,169 @@ pub trait ToolHandler: Send + Sync + 'static {
     /// settings tools.
     fn category(&self, _name: &str) -> ToolCategory {
         ToolCategory::Query
+    }
+}
+
+/// Parse errors raised when converting a string to an [`AccessMode`].
+#[derive(Debug, Clone, PartialEq, Eq, Error, Diagnostic)]
+#[error("invalid access mode '{input}': expected one of read-only, media-management, full")]
+#[diagnostic(
+    code(mcparr::access_mode::invalid),
+    help(
+        "valid values: read-only (or readonly), media-management (or media), full (or full-access, read-write, admin)"
+    )
+)]
+pub struct AccessModeParseError {
+    /// The input string that failed to parse.
+    pub input: String,
+}
+
+impl std::str::FromStr for AccessMode {
+    type Err = AccessModeParseError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "read-only" | "readonly" => Ok(AccessMode::ReadOnly),
+            "media-management" | "media" => Ok(AccessMode::MediaManagement),
+            "full" | "full-access" | "read-write" | "admin" => Ok(AccessMode::FullAccess),
+            _ => Err(AccessModeParseError {
+                input: s.to_string(),
+            }),
+        }
+    }
+}
+
+#[cfg(test)]
+mod access_mode_tests {
+    use super::{AccessMode, AccessModeParseError};
+    use std::str::FromStr;
+
+    mod from_str {
+        use super::*;
+
+        #[test]
+        fn parses_read_only() {
+            let mode =
+                AccessMode::from_str("read-only").expect("'read-only' should parse as ReadOnly");
+            assert_eq!(mode, AccessMode::ReadOnly);
+        }
+
+        #[test]
+        fn parses_readonly_without_hyphen() {
+            let mode =
+                AccessMode::from_str("readonly").expect("'readonly' should parse as ReadOnly");
+            assert_eq!(mode, AccessMode::ReadOnly);
+        }
+
+        #[test]
+        fn parses_media_management() {
+            let mode = AccessMode::from_str("media-management")
+                .expect("'media-management' should parse as MediaManagement");
+            assert_eq!(mode, AccessMode::MediaManagement);
+        }
+
+        #[test]
+        fn parses_media_short_alias() {
+            let mode =
+                AccessMode::from_str("media").expect("'media' should parse as MediaManagement");
+            assert_eq!(mode, AccessMode::MediaManagement);
+        }
+
+        #[test]
+        fn parses_full() {
+            let mode = AccessMode::from_str("full").expect("'full' should parse as FullAccess");
+            assert_eq!(mode, AccessMode::FullAccess);
+        }
+
+        #[test]
+        fn parses_full_access_alias() {
+            let mode = AccessMode::from_str("full-access")
+                .expect("'full-access' should parse as FullAccess");
+            assert_eq!(mode, AccessMode::FullAccess);
+        }
+
+        #[test]
+        fn parses_read_write_alias() {
+            let mode = AccessMode::from_str("read-write")
+                .expect("'read-write' should parse as FullAccess");
+            assert_eq!(mode, AccessMode::FullAccess);
+        }
+
+        #[test]
+        fn parses_admin_alias() {
+            let mode = AccessMode::from_str("admin").expect("'admin' should parse as FullAccess");
+            assert_eq!(mode, AccessMode::FullAccess);
+        }
+
+        #[test]
+        fn is_case_insensitive() {
+            let mode = AccessMode::from_str("READ-ONLY")
+                .expect("'READ-ONLY' should parse as ReadOnly (case-insensitive)");
+            assert_eq!(mode, AccessMode::ReadOnly);
+        }
+
+        #[test]
+        fn trims_surrounding_whitespace() {
+            let mode = AccessMode::from_str("  read-only  ")
+                .expect("'  read-only  ' should parse after trimming");
+            assert_eq!(mode, AccessMode::ReadOnly);
+        }
+
+        #[test]
+        fn rejects_unknown_mode() {
+            let error =
+                AccessMode::from_str("superuser").expect_err("'superuser' should fail to parse");
+            assert_eq!(error.input, "superuser");
+        }
+
+        #[test]
+        fn rejects_empty_string() {
+            let error = AccessMode::from_str("").expect_err("empty string should fail to parse");
+            assert_eq!(error.input, "");
+        }
+
+        #[test]
+        fn does_not_silently_default_to_full_access_on_typo() {
+            // Regression: previously, unknown mode strings silently fell
+            // through to FullAccess. This test ensures a typo produces an
+            // explicit error instead of granting full access.
+            let result = AccessMode::from_str("read_only");
+            assert!(
+                result.is_err(),
+                "a typo like 'read_only' (underscore) must NOT silently default to FullAccess",
+            );
+            assert_eq!(
+                result.unwrap_err(),
+                AccessModeParseError {
+                    input: "read_only".to_string(),
+                },
+            );
+        }
+    }
+
+    mod permits {
+        use super::*;
+        use crate::ToolCategory;
+
+        #[test]
+        fn full_access_permits_everything() {
+            assert!(AccessMode::FullAccess.permits(ToolCategory::Query));
+            assert!(AccessMode::FullAccess.permits(ToolCategory::MediaManagement));
+            assert!(AccessMode::FullAccess.permits(ToolCategory::Settings));
+        }
+
+        #[test]
+        fn read_only_permits_only_query() {
+            assert!(AccessMode::ReadOnly.permits(ToolCategory::Query));
+            assert!(!AccessMode::ReadOnly.permits(ToolCategory::MediaManagement));
+            assert!(!AccessMode::ReadOnly.permits(ToolCategory::Settings));
+        }
+
+        #[test]
+        fn media_management_permits_query_and_media_but_not_settings() {
+            assert!(AccessMode::MediaManagement.permits(ToolCategory::Query));
+            assert!(AccessMode::MediaManagement.permits(ToolCategory::MediaManagement));
+            assert!(!AccessMode::MediaManagement.permits(ToolCategory::Settings));
+        }
     }
 }
