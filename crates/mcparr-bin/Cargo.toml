@@ -1,0 +1,25 @@
+[package]
+name = "mcparr-bin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Shared binary framework for mcparr MCP service servers"
+keywords = ["mcp", "model-context-protocol", "media-server", "cli"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+clap.workspace = true
+mcparr-auth.workspace = true
+mcparr-client.workspace = true
+mcparr-config.workspace = true
+mcparr-server.workspace = true
+mcparr-transport.workspace = true
+miette.workspace = true
+rmcp.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

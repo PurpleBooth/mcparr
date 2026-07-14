@@ -30,6 +30,58 @@ pub use qbittorrent::QbittorrentTools;
 pub use sabnzbd::SabnzbdTools;
 pub use servarr::ServarrTools;
 
+use mcparr_server::OAuthCapable;
+
+// Implement `OAuthCapable` for each tool type by delegating to the existing
+// inherent `with_oauth` method. This lets the shared binary framework in
+// `mcparr-bin` apply OAuth2 settings generically without depending on
+// `mcparr-tools` directly.
+impl OAuthCapable for BazarrTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for KapowarrTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for LazyLibrarianTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for MylarTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for NzbgetTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for OverseerrTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for QbittorrentTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for SabnzbdTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+impl OAuthCapable for ServarrTools {
+    fn with_oauth(self, config: mcparr_client::OAuthConfig) -> Self {
+        self.with_oauth(config)
+    }
+}
+
 use std::fmt::Display;
 use std::sync::Arc;
 
