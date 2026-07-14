@@ -27,6 +27,7 @@ mod url_builder;
 
 pub use bazarr::BazarrClient;
 pub use error::ClientError;
+pub use http::ensure_success;
 pub use kapowarr::KapowarrClient;
 pub use lazylibrarian::LazyLibrarianClient;
 pub use models::{CommandStatus, Queue, QueueSlot, Series, SystemStatus, Torrent};

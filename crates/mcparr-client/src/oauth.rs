@@ -95,6 +95,25 @@ struct TokenResponse {
 ///
 /// Construct with [`TokenManager::new`], then call [`TokenManager::token`] to
 /// get a valid bearer token (cached or freshly fetched).
+///
+/// # Example
+///
+/// ```no_run
+/// use mcparr_client::{OAuthConfig, TokenManager};
+///
+/// let manager = TokenManager::new(OAuthConfig {
+///     token_url: "https://auth.example.com/oauth2/token".into(),
+///     client_id: "my-client".into(),
+///     client_secret: "my-secret".into(),
+///     scope: Some("openid profile".into()),
+/// });
+/// // token() is async; call it from an async runtime.
+/// # async {
+/// let token: String = manager.token().await?;
+/// println!("got bearer token of length {}", token.len());
+/// # Ok::<(), mcparr_client::OAuthError>(())
+/// # };
+/// ```
 #[derive(Debug, Clone)]
 pub struct TokenManager {
     /// The `OAuth2` configuration.

@@ -20,6 +20,19 @@ use crate::url_builder::{build_query_url, build_url};
 /// with a single `X-Api-Key` header, so one client covers them all. When the
 /// upstream is behind an `OAuth2` proxy, a [`TokenManager`] may be attached via
 /// [`OverseerrClient::with_oauth`] to add a `Bearer` token to every request.
+///
+/// # Example
+///
+/// ```no_run
+/// # async fn run() -> Result<(), mcparr_client::ClientError> {
+/// use mcparr_client::OverseerrClient;
+///
+/// let client = OverseerrClient::new("http://localhost:5055", "secret-key");
+/// let status = client.status().await?;
+/// println!("{status}");
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Clone)]
 pub struct OverseerrClient {
     /// Configured base `URL` of the upstream instance (no trailing slash).
