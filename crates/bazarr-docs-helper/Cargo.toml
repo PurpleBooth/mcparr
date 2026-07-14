@@ -1,0 +1,18 @@
+[package]
+name = "bazarr-docs-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Helper binary that spins up Bazarr in Docker, downloads its API docs, then tears it down"
+keywords = ["bazarr", "api", "docs", "docker", "testing"]
+categories = ["command-line-utilities", "development-tools::testing"]
+
+[dependencies]
+miette.workspace = true
+tokio = { workspace = true, features = ["process", "time", "rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true
