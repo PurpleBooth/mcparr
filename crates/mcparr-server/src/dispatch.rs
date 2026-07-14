@@ -15,7 +15,7 @@ use rmcp::handler::server::ServerHandler;
 use rmcp::model::{
     CallToolRequestMethod, CallToolResult, Content, ErrorData, Implementation,
     InitializeRequestParams, InitializeResult, ListToolsResult, PaginatedRequestParams,
-    ProtocolVersion, ServerCapabilities, ServerInfo, ToolsCapability,
+    ProtocolVersion, ServerCapabilities, ServerInfo, Tool, ToolsCapability,
 };
 use rmcp::service::RequestContext;
 
@@ -113,6 +113,29 @@ impl<H: ToolHandler> McpServer<H> {
         }
     }
 
+    /// Construct a new `MCP` server with an explicit [`AccessMode`].
+    ///
+    /// This is the generic constructor used by the binary framework to apply
+    /// the access mode parsed from the environment or `CLI` configuration.
+    /// The named constructors ([`McpServer::new`],
+    /// [`McpServer::new_read_only`], [`McpServer::new_media_management`])
+    /// are convenience wrappers around this method.
+    #[must_use]
+    pub fn new_with_mode(
+        name: impl Into<String>,
+        version: impl Into<String>,
+        handler: H,
+        mode: AccessMode,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            version: version.into(),
+            handler,
+            mode,
+            authenticators: vec![],
+        }
+    }
+
     /// Attach an `OIDC`/`JWKS` [`AuthProvider`] so that the `initialize`
     /// handshake is rejected unless the client presents a valid `JWT` bearer
     /// token in the request `_meta.authorization` field.
@@ -152,6 +175,26 @@ impl<H: ToolHandler> McpServer<H> {
     #[must_use]
     pub fn authenticator_count(&self) -> usize {
         self.authenticators.len()
+    }
+
+    /// Return the list of tools visible under the server's current
+    /// [`AccessMode`].
+    ///
+    /// Tools whose [`ToolCategory`] is not permitted by the access mode are
+    /// excluded. This is the testable core of the `tools/list` handler: the
+    /// trait method [`ServerHandler::list_tools`] delegates here.
+    ///
+    /// Filtering at the listing layer (not just the dispatch layer) prevents
+    /// leaking the names and descriptions of blocked tools to clients who are
+    /// not permitted to invoke them — a defence-in-depth measure that
+    /// complements the dispatch-level check in [`McpServer::handle_call`].
+    #[must_use]
+    pub fn visible_tools(&self) -> Vec<Tool> {
+        self.handler
+            .tools()
+            .into_iter()
+            .filter(|t| self.mode.permits(self.handler.category(t.name.as_ref())))
+            .collect()
     }
 
     /// Dispatch a `tools/call` request by name.
@@ -250,7 +293,7 @@ impl<H: ToolHandler> ServerHandler for McpServer<H> {
         _request: Option<PaginatedRequestParams>,
         _context: RequestContext<RoleServer>,
     ) -> impl Future<Output = Result<ListToolsResult, ErrorData>> {
-        let tools = self.handler.tools();
+        let tools = self.visible_tools();
         std::future::ready(Ok(ListToolsResult::with_all_items(tools)))
     }
 
@@ -510,6 +553,75 @@ mod tests {
             assert!(
                 settings_result.is_error.unwrap_or(false),
                 "media-management mode should block settings tools",
+            );
+        }
+    }
+
+    mod list_tools_filtering {
+        use super::*;
+
+        fn categorized_three_tool_handler() -> MockHandler {
+            MockHandler::with_categories(
+                vec![
+                    test_tool("list_series"),
+                    test_tool("add_series"),
+                    test_tool("update_settings"),
+                ],
+                vec![
+                    ("list_series", ToolCategory::Query),
+                    ("add_series", ToolCategory::MediaManagement),
+                    ("update_settings", ToolCategory::Settings),
+                ],
+                vec!["done".into()],
+            )
+        }
+
+        #[test]
+        fn full_access_lists_all_tools() {
+            let server = McpServer::new("test", "0.1.0", categorized_three_tool_handler());
+            let tools = server.visible_tools();
+            assert_eq!(
+                tools.len(),
+                3,
+                "full-access mode should advertise all three tools",
+            );
+        }
+
+        #[test]
+        fn read_only_hides_non_query_tools() {
+            let server =
+                McpServer::new_read_only("test", "0.1.0", categorized_three_tool_handler());
+            let tools = server.visible_tools();
+            let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+            assert_eq!(
+                names,
+                vec!["list_series"],
+                "read-only mode should only advertise query tools, got {names:?}",
+            );
+        }
+
+        #[test]
+        fn media_management_hides_settings_tools() {
+            let server =
+                McpServer::new_media_management("test", "0.1.0", categorized_three_tool_handler());
+            let tools = server.visible_tools();
+            let names: Vec<String> = tools.iter().map(|t| t.name.as_ref().to_string()).collect();
+            assert_eq!(
+                names.len(),
+                2,
+                "media-management mode should advertise query + media tools, got {names:?}",
+            );
+            assert!(
+                names.contains(&"list_series".to_string()),
+                "query tool should be listed, got {names:?}",
+            );
+            assert!(
+                names.contains(&"add_series".to_string()),
+                "media-management tool should be listed, got {names:?}",
+            );
+            assert!(
+                !names.contains(&"update_settings".to_string()),
+                "settings tool should NOT be listed, got {names:?}",
             );
         }
     }

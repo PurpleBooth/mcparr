@@ -19,7 +19,7 @@ pub use cli::ServiceArgs;
 use mcparr_auth::{AuthProvider, AuthValidation, TokenIssuer};
 use mcparr_client::OAuthConfig;
 use mcparr_config::{validate_api_key, validate_url};
-use mcparr_server::{McpServer, OAuthCapable, ToolHandler};
+use mcparr_server::{AccessMode, McpServer, OAuthCapable, ToolHandler};
 use mcparr_transport::{Transport, TransportConfig, serve};
 
 /// Per-service configuration consumed by [`run_service`].
@@ -150,7 +150,7 @@ where
         tools
     };
 
-    let mut server_builder = build_server_with_auth(config.name, tools, &args.mode, &args);
+    let mut server_builder = build_server_with_auth(config.name, tools, &args.mode, &args)?;
 
     let transport = resolve_transport(&args)?;
     let oauth = resolve_oauth_issuer(config.name, &args, &transport, &mut server_builder);
@@ -166,19 +166,20 @@ fn build_server_with_auth<H>(
     tools: H,
     mode: &str,
     args: &ServiceArgs,
-) -> McpServer<H>
+) -> miette::Result<McpServer<H>>
 where
     H: ToolHandler + OAuthCapable + Clone,
 {
-    let mut builder = match mode {
-        "read-only" | "readonly" => {
-            McpServer::new_read_only(name, env!("CARGO_PKG_VERSION"), tools)
-        }
-        "media-management" | "media" => {
-            McpServer::new_media_management(name, env!("CARGO_PKG_VERSION"), tools)
-        }
-        _ => McpServer::new(name, env!("CARGO_PKG_VERSION"), tools),
-    };
+    let parsed_mode: AccessMode =
+        mode.parse()
+            .map_err(|err: mcparr_server::AccessModeParseError| {
+                miette::miette!(
+                    "invalid access mode '{}': expected one of: read-only, media-management, full",
+                    err.input
+                )
+            })?;
+
+    let mut builder = McpServer::new_with_mode(name, env!("CARGO_PKG_VERSION"), tools, parsed_mode);
 
     // Authentication is only meaningful for HTTP/HTTPS transports. On stdio,
     // the OS already controls access via process ownership, and requiring
@@ -205,7 +206,7 @@ where
         }
     }
 
-    builder
+    Ok(builder)
 }
 
 /// Resolve the [`Transport`] from parsed args, validating required `TLS`

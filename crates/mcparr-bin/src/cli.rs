@@ -68,20 +68,33 @@ const MODE_HELP: &str = concat!(
 
 /// Build the clap [`Command`] for a service, using `prefix` to derive
 /// environment-variable names (e.g. `LIDARR_URL`).
-#[allow(clippy::too_many_lines)]
 fn build_command(name: &'static str, about: &'static str, prefix: &str, auth: AuthType) -> Command {
     let cmd = Command::new(name)
         .version(env!("CARGO_PKG_VERSION"))
         .about(about)
-        // --- Connection settings (required) ---
         .arg(
             text_arg("url", format!("{prefix}_URL"))
                 .required(true)
                 .help("Base URL of the upstream instance"),
         );
 
-    // Credential args depend on the auth type.
-    let cmd = match auth {
+    let cmd = add_credential_args(cmd, prefix, auth);
+
+    cmd.arg(
+        text_arg("mode", format!("{prefix}_MODE"))
+            .default_value("full")
+            .long_help(MODE_HELP),
+    )
+    .args(add_oauth_client_args(prefix))
+    .args(add_jwks_args(prefix))
+    .args(add_transport_args(prefix))
+    .args(add_static_token_args())
+    .args(add_oauth_issuer_args(prefix))
+}
+
+/// Add credential arguments to `cmd`, varying by [`AuthType`].
+fn add_credential_args(cmd: Command, prefix: &str, auth: AuthType) -> Command {
+    match auth {
         AuthType::ApiKey => cmd.arg(
             text_arg("api-key", format!("{prefix}_API_KEY"))
                 .required(true)
@@ -98,104 +111,92 @@ fn build_command(name: &'static str, about: &'static str, prefix: &str, auth: Au
                     .required(true)
                     .help("Password for the upstream instance"),
             ),
-    };
+    }
+}
 
-    cmd
-        // --- Access mode ---
-        .arg(
-            text_arg("mode", format!("{prefix}_MODE"))
-                .default_value("full")
-                .long_help(MODE_HELP),
+/// Build the `OAuth2` client arguments (upstream behind an auth proxy).
+fn add_oauth_client_args(prefix: &str) -> Vec<Arg> {
+    vec![
+        text_arg("oauth-token-url", format!("{prefix}_OAUTH_TOKEN_URL"))
+            .help("OAuth2 token endpoint URL for upstreams behind an auth proxy"),
+        text_arg("oauth-client-id", format!("{prefix}_OAUTH_CLIENT_ID")).help("OAuth2 client ID"),
+        text_arg(
+            "oauth-client-secret",
+            format!("{prefix}_OAUTH_CLIENT_SECRET"),
         )
-        // --- OAuth2 client (upstream behind an auth proxy) ---
-        .arg(
-            text_arg("oauth-token-url", format!("{prefix}_OAUTH_TOKEN_URL"))
-                .help("OAuth2 token endpoint URL for upstreams behind an auth proxy"),
-        )
-        .arg(
-            text_arg("oauth-client-id", format!("{prefix}_OAUTH_CLIENT_ID"))
-                .help("OAuth2 client ID"),
-        )
-        .arg(
-            text_arg(
-                "oauth-client-secret",
-                format!("{prefix}_OAUTH_CLIENT_SECRET"),
-            )
-            .help("OAuth2 client secret"),
-        )
-        .arg(
-            text_arg("oauth-scope", format!("{prefix}_OAUTH_SCOPE"))
-                .help("Optional space-delimited OAuth2 scope string"),
-        )
-        // --- JWKS / JWT validation ---
-        .arg(
-            text_arg("jwks-url", format!("{prefix}_JWKS_URL"))
-                .help("OIDC JWKS endpoint URL for client token validation"),
-        )
-        .arg(
-            text_arg("jwt-issuer", format!("{prefix}_JWT_ISSUER"))
-                .help("Expected JWT issuer (iss claim)"),
-        )
-        .arg(
-            text_arg("jwt-audience", format!("{prefix}_JWT_AUDIENCE"))
-                .help("Expected JWT audience (aud claim)"),
-        )
-        // --- Transport ---
-        .arg(
-            text_arg("transport", format!("{prefix}_TRANSPORT"))
-                .default_value("stdio")
-                .help("Transport: stdio (default), http, or https"),
-        )
-        .arg(
-            text_arg("bind", format!("{prefix}_BIND"))
-                .help("Bind address for HTTP/HTTPS transport (e.g. 127.0.0.1:3000)"),
-        )
-        .arg(
-            text_arg("tls-cert", format!("{prefix}_TLS_CERT"))
-                .help("Path to the TLS certificate file (PEM) for HTTPS transport"),
-        )
-        .arg(
-            text_arg("tls-key", format!("{prefix}_TLS_KEY"))
-                .help("Path to the TLS private key file (PEM) for HTTPS transport"),
-        )
-        // --- Static-token auth (shared MCP_TOKEN_ prefix, not service-specific) ---
-        .arg(text_arg("mcp-token-header", "MCP_TOKEN_HEADER").long_help(
+        .help("OAuth2 client secret"),
+        text_arg("oauth-scope", format!("{prefix}_OAUTH_SCOPE"))
+            .help("Optional space-delimited OAuth2 scope string"),
+    ]
+}
+
+/// Build the `JWKS` / `JWT` validation arguments.
+fn add_jwks_args(prefix: &str) -> Vec<Arg> {
+    vec![
+        text_arg("jwks-url", format!("{prefix}_JWKS_URL"))
+            .help("OIDC JWKS endpoint URL for client token validation"),
+        text_arg("jwt-issuer", format!("{prefix}_JWT_ISSUER"))
+            .help("Expected JWT issuer (iss claim)"),
+        text_arg("jwt-audience", format!("{prefix}_JWT_AUDIENCE"))
+            .help("Expected JWT audience (aud claim)"),
+    ]
+}
+
+/// Build the transport arguments (`transport`, `bind`, `TLS` cert/key).
+fn add_transport_args(prefix: &str) -> Vec<Arg> {
+    vec![
+        text_arg("transport", format!("{prefix}_TRANSPORT"))
+            .default_value("stdio")
+            .help("Transport: stdio (default), http, or https"),
+        text_arg("bind", format!("{prefix}_BIND"))
+            .help("Bind address for HTTP/HTTPS transport (e.g. 127.0.0.1:3000)"),
+        text_arg("tls-cert", format!("{prefix}_TLS_CERT"))
+            .help("Path to the TLS certificate file (PEM) for HTTPS transport"),
+        text_arg("tls-key", format!("{prefix}_TLS_KEY"))
+            .help("Path to the TLS private key file (PEM) for HTTPS transport"),
+    ]
+}
+
+/// Build the static-token auth arguments (shared `MCP_TOKEN_` prefix).
+fn add_static_token_args() -> Vec<Arg> {
+    vec![
+        text_arg("mcp-token-header", "MCP_TOKEN_HEADER").long_help(
             "Static-token auth: header name the caller must supply (e.g. \
                      X-MCP-Token). When set, the initialize handshake is rejected \
                      unless the caller supplies this header with the matching token \
                      value.",
-        ))
-        .arg(text_arg("mcp-token-value", "MCP_TOKEN_VALUE").long_help(
+        ),
+        text_arg("mcp-token-value", "MCP_TOKEN_VALUE").long_help(
             "Static-token auth: the expected token value. Required when \
                      --mcp-token-header is set.",
-        ))
-        // --- Built-in OAuth2 JWT issuer ---
-        .arg(
-            flag_arg("oauth-issuer", format!("{prefix}_OAUTH_ISSUER"))
-                .help("Enable the built-in OAuth2 JWT issuer (HTTP/HTTPS only)"),
+        ),
+    ]
+}
+
+/// Build the built-in `OAuth2` `JWT` issuer arguments.
+fn add_oauth_issuer_args(prefix: &str) -> Vec<Arg> {
+    vec![
+        flag_arg("oauth-issuer", format!("{prefix}_OAUTH_ISSUER"))
+            .help("Enable the built-in OAuth2 JWT issuer (HTTP/HTTPS only)"),
+        text_arg(
+            "oauth-issuer-client-id",
+            format!("{prefix}_OAUTH_ISSUER_CLIENT_ID"),
         )
-        .arg(
-            text_arg(
-                "oauth-issuer-client-id",
-                format!("{prefix}_OAUTH_ISSUER_CLIENT_ID"),
-            )
-            .long_help(
-                "Client ID expected by the built-in OAuth2 issuer for \
-                     client_credentials grant requests. Required when --oauth-issuer \
-                     is set.",
-            ),
+        .long_help(
+            "Client ID expected by the built-in OAuth2 issuer for \
+                 client_credentials grant requests. Required when --oauth-issuer \
+                 is set.",
+        ),
+        text_arg(
+            "oauth-issuer-client-secret",
+            format!("{prefix}_OAUTH_ISSUER_CLIENT_SECRET"),
         )
-        .arg(
-            text_arg(
-                "oauth-issuer-client-secret",
-                format!("{prefix}_OAUTH_ISSUER_CLIENT_SECRET"),
-            )
-            .long_help(
-                "Client secret expected by the built-in OAuth2 issuer for \
-                     client_credentials grant requests. Required when --oauth-issuer \
-                     is set.",
-            ),
-        )
+        .long_help(
+            "Client secret expected by the built-in OAuth2 issuer for \
+                 client_credentials grant requests. Required when --oauth-issuer \
+                 is set.",
+        ),
+    ]
 }
 
 /// Create a standard text `--long` arg backed by an environment variable.
