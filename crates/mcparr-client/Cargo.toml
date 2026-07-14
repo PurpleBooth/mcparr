@@ -2,6 +2,13 @@
 name = "mcparr-client"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Typed async HTTP clients for media-service APIs used by mcparr MCP servers"
+keywords = ["mcp", "model-context-protocol", "api-client", "media-server"]
+categories = ["api-bindings", "web-programming::http-client"]
 
 [dependencies]
 miette.workspace = true

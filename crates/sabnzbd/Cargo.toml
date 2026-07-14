@@ -2,6 +2,13 @@
 name = "sabnzbd"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "SABnzbd (Usenet downloader) MCP server bridging its REST API to tool calls"
+keywords = ["mcp", "model-context-protocol", "sabnzbd", "usenet", "downloader"]
+categories = ["command-line-utilities"]
 
 [dependencies]
 clap.workspace = true
