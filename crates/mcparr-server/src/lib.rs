@@ -18,7 +18,18 @@ mod dispatch;
 
 pub use dispatch::McpServer;
 
+use mcparr_client::OAuthConfig;
 use rmcp::model::{Content, Tool};
+
+/// A tool handler that can be configured with an [`OAuthConfig`].
+///
+/// Every tool type in `mcparr-tools` implements this so that the shared
+/// binary framework in `mcparr-bin` can apply `OAuth2` settings generically.
+pub trait OAuthCapable {
+    /// Consume `self` and return a new handler configured with `config`.
+    #[must_use]
+    fn with_oauth(self, config: OAuthConfig) -> Self;
+}
 
 /// The output of a [`ToolHandler::call`] invocation: a list of [`Content`]
 /// blocks on success, or a list of [`Content`] blocks describing the error on

@@ -20,9 +20,9 @@ pub enum ConfigError {
     )]
     InvalidUrl {
         /// Human-readable name of the service whose upstream `URL` was rejected.
-        service: &'static str,
+        service: String,
         /// Environment variable the rejected value was read from.
-        env_var: &'static str,
+        env_var: String,
         /// The rejected `URL` value.
         url: String,
     },
@@ -35,9 +35,9 @@ pub enum ConfigError {
     )]
     MissingApiKey {
         /// Human-readable name of the service whose `API` key was rejected.
-        service: &'static str,
+        service: String,
         /// Environment variable the rejected value was read from.
-        env_var: &'static str,
+        env_var: String,
     },
 }
 
@@ -50,18 +50,14 @@ pub enum ConfigError {
 ///
 /// Returns [`ConfigError::InvalidUrl`] when `url` lacks an `http://` or
 /// `https://` scheme.
-pub fn validate_url(
-    service: &'static str,
-    env_var: &'static str,
-    url: &str,
-) -> Result<(), ConfigError> {
+pub fn validate_url(service: &str, env_var: &str, url: &str) -> Result<(), ConfigError> {
     let is_http = url.starts_with("http://") || url.starts_with("https://");
     if is_http {
         Ok(())
     } else {
         Err(ConfigError::InvalidUrl {
-            service,
-            env_var,
+            service: service.to_string(),
+            env_var: env_var.to_string(),
             url: url.to_string(),
         })
     }
@@ -76,13 +72,12 @@ pub fn validate_url(
 ///
 /// Returns [`ConfigError::MissingApiKey`] when `api_key` is empty or only
 /// whitespace.
-pub fn validate_api_key(
-    service: &'static str,
-    env_var: &'static str,
-    api_key: &str,
-) -> Result<(), ConfigError> {
+pub fn validate_api_key(service: &str, env_var: &str, api_key: &str) -> Result<(), ConfigError> {
     if api_key.trim().is_empty() {
-        Err(ConfigError::MissingApiKey { service, env_var })
+        Err(ConfigError::MissingApiKey {
+            service: service.to_string(),
+            env_var: env_var.to_string(),
+        })
     } else {
         Ok(())
     }
