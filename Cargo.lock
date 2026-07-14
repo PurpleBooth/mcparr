@@ -313,15 +313,9 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 name = "bazarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -1488,15 +1482,9 @@ dependencies = [
 name = "kapowarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -1513,15 +1501,9 @@ dependencies = [
 name = "lazylibrarian"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -1541,15 +1523,9 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 name = "lidarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -1620,6 +1596,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "mcparr-bin"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "mcparr-auth",
+ "mcparr-client",
+ "mcparr-config",
+ "mcparr-server",
+ "mcparr-transport",
+ "miette",
+ "rmcp",
+ "tokio",
+]
+
+[[package]]
 name = "mcparr-client"
 version = "0.1.0"
 dependencies = [
@@ -1673,6 +1664,7 @@ name = "mcparr-server"
 version = "0.1.0"
 dependencies = [
  "mcparr-auth",
+ "mcparr-client",
  "miette",
  "rmcp",
  "serde",
@@ -1791,15 +1783,9 @@ dependencies = [
 name = "mylar"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -1918,15 +1904,9 @@ dependencies = [
 name = "nzbget"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -1987,15 +1967,9 @@ checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 name = "overseerr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -2162,15 +2136,9 @@ dependencies = [
 name = "prowlarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -2194,15 +2162,9 @@ dependencies = [
 name = "qbittorrent"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -2287,15 +2249,9 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 name = "radarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -2373,15 +2329,9 @@ dependencies = [
 name = "readarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -2695,15 +2645,9 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 name = "sabnzbd"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -2917,15 +2861,9 @@ dependencies = [
 name = "sonarr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 
@@ -3522,15 +3460,9 @@ dependencies = [
 name = "whisparr"
 version = "0.1.0"
 dependencies = [
- "clap",
- "mcparr-auth",
- "mcparr-client",
- "mcparr-config",
- "mcparr-server",
+ "mcparr-bin",
  "mcparr-tools",
- "mcparr-transport",
  "miette",
- "rmcp",
  "tokio",
 ]
 

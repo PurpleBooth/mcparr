@@ -7,6 +7,7 @@ members = [
     "crates/mcparr-client",
     "crates/mcparr-schema-gen",
     "crates/mcparr-server",
+    "crates/mcparr-bin",
     "crates/mcparr-tools",
     "crates/mcparr-transport",
     "crates/lidarr",
@@ -37,7 +38,7 @@ rust-version = "1.85"
 axum = "0.8"
 axum-server = { version = "0.8", features = ["tls-rustls"] }
 jsonwebtoken = { version = "10", features = ["rust_crypto"] }
-clap = { version = "4", features = ["derive", "env"] }
+clap = { version = "4", features = ["derive", "env", "string"] }
 ipnet = "2"
 url = "2"
 miette = { version = "7", features = ["fancy"] }
@@ -53,6 +54,7 @@ tower = "0.5"
 tower-http = "0.6"
 ureq = { version = "3", features = ["rustls"] }
 mcparr-auth = { path = "crates/mcparr-auth" }
+mcparr-bin = { path = "crates/mcparr-bin" }
 mcparr-config = { path = "crates/mcparr-config" }
 mcparr-client = { path = "crates/mcparr-client" }
 mcparr-mock = { path = "crates/mcparr-mock" }
