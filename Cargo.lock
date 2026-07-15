@@ -1616,6 +1616,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "jsonschema",
+ "mcparr-domain",
  "mcparr-mock",
  "miette",
  "reqwest",
@@ -1631,6 +1632,13 @@ name = "mcparr-config"
 version = "0.1.0"
 dependencies = [
  "miette",
+ "thiserror",
+]
+
+[[package]]
+name = "mcparr-domain"
+version = "0.1.0"
+dependencies = [
  "thiserror",
 ]
 
@@ -1678,6 +1686,7 @@ name = "mcparr-tools"
 version = "0.1.0"
 dependencies = [
  "mcparr-client",
+ "mcparr-domain",
  "mcparr-mock",
  "mcparr-server",
  "rmcp",

@@ -2,8 +2,12 @@
 //! the `mcparr` `MCP` servers.
 //!
 //! Each client wraps a [`reqwest::Client`] and exposes strongly-typed methods
-//! for the handful of upstream endpoints the servers rely on. Failures are
-//! surfaced as [`ClientError`], a small enum that is also a
+//! for the handful of upstream endpoints the servers rely on. The typed
+//! methods return pure domain types from [`mcparr_domain`]; the `serde` `DTO`
+//! structs that handle `JSON` mapping live in the [`models`] module and are
+//! an implementation detail of the transport layer.
+//!
+//! Failures are surfaced as [`ClientError`], a small enum that is also a
 //! [`miette::Diagnostic`] so that operator-facing errors carry a suggested fix.
 //!
 //! When the upstream service sits behind an `OAuth2` auth proxy, an
@@ -30,7 +34,11 @@ pub use error::ClientError;
 pub use http::ensure_success;
 pub use kapowarr::KapowarrClient;
 pub use lazylibrarian::LazyLibrarianClient;
-pub use models::{CommandStatus, Queue, QueueSlot, Series, SystemStatus, Torrent};
+pub use mcparr_domain::{CommandStatus, Queue, QueueSlot, Series, SystemStatus, Torrent};
+pub use models::{
+    CommandStatusDto, QueueDto, QueueSlotDto, QueueWrapperDto, SeriesDto, SystemStatusDto,
+    TorrentDto,
+};
 pub use mylar::MylarClient;
 pub use nzbget::NzbgetClient;
 pub use oauth::{OAuthConfig, OAuthError, TokenManager};

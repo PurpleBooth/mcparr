@@ -1,7 +1,7 @@
 //! Async client for the `qBittorrent` `Web API`.
 
 use crate::error::ClientError;
-use crate::models::Torrent;
+use crate::models::TorrentDto;
 use crate::oauth::TokenManager;
 use crate::url_builder::{build_query_url, build_url};
 
@@ -104,10 +104,10 @@ impl QbittorrentClient {
     /// has not been called, [`ClientError::Http`] on transport failure, or
     /// [`ClientError::BadStatus`] when the upstream replies with a non-success
     /// `HTTP` status.
-    pub async fn torrents(&self) -> Result<Vec<Torrent>, ClientError> {
+    pub async fn torrents(&self) -> Result<Vec<mcparr_domain::Torrent>, ClientError> {
         let value = self.get_json("/api/v2/torrents/info").await?;
-        let torrents: Vec<Torrent> = serde_json::from_value(value)?;
-        Ok(torrents)
+        let torrents: Vec<TorrentDto> = serde_json::from_value(value)?;
+        Ok(torrents.into_iter().map(Into::into).collect())
     }
 
     /// Add a torrent by `magnet` or `.torrent` `URL` via

@@ -5,7 +5,7 @@ use mcparr_client::{OAuthConfig, ServarrClient, TokenManager};
 use mcparr_server::{ToolCategory, ToolHandler, ToolOutput};
 use rmcp::model::Tool;
 
-use crate::{arg_tool, err_content, json_content, no_arg_tool, require_string_arg};
+use crate::{arg_tool, domain_content, err_content, json_content, no_arg_tool, require_string_arg};
 
 // ---- Query tools ----
 
@@ -213,11 +213,14 @@ impl ToolHandler for ServarrTools {
             match name.as_str() {
                 LIST_SERIES => {
                     let v = client.series().await.map_err(|e| err_content(&e))?;
-                    Ok(json_content(&v))
+                    Ok(domain_content::<_, Vec<mcparr_client::SeriesDto>, _>(
+                        v,
+                        |s| s.into_iter().map(mcparr_client::SeriesDto::from).collect(),
+                    ))
                 }
                 SYSTEM_STATUS => {
                     let v = client.system_status().await.map_err(|e| err_content(&e))?;
-                    Ok(json_content(&v))
+                    Ok(domain_content(v, mcparr_client::SystemStatusDto::from))
                 }
                 ADD_SERIES => {
                     let title = require_string_arg(args.as_ref(), "title")?;
@@ -235,7 +238,7 @@ impl ToolHandler for ServarrTools {
                         .add_series(&title, tvdb_id)
                         .await
                         .map_err(|e| err_content(&e))?;
-                    Ok(json_content(&v))
+                    Ok(domain_content(v, mcparr_client::SeriesDto::from))
                 }
                 REFRESH_SERIES | DELETE_SERIES | SEARCH_SERIES | RENAME_SERIES => {
                     handle_id_tool(client, name.as_str(), args.as_ref()).await
@@ -305,7 +308,7 @@ async fn handle_id_tool(
                 .refresh_series(id)
                 .await
                 .map_err(|e| err_content(&e))?;
-            Ok(json_content(&v))
+            Ok(domain_content(v, mcparr_client::CommandStatusDto::from))
         }
         DELETE_SERIES => {
             client

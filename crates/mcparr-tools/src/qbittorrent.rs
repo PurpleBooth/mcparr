@@ -6,7 +6,7 @@ use rmcp::model::Tool;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-use crate::{arg_tool, err_content, json_content, no_arg_tool, require_string_arg};
+use crate::{arg_tool, domain_content, err_content, json_content, no_arg_tool, require_string_arg};
 
 /// Tool name for listing torrents.
 const LIST_TORRENTS: &str = "list_torrents";
@@ -138,7 +138,10 @@ impl ToolHandler for QbittorrentTools {
             match name.as_str() {
                 LIST_TORRENTS => {
                     let torrents = guard.torrents().await.map_err(|err| err_content(&err))?;
-                    Ok(json_content(&torrents))
+                    Ok(domain_content::<_, Vec<mcparr_client::TorrentDto>, _>(
+                        torrents,
+                        |t| t.into_iter().map(mcparr_client::TorrentDto::from).collect(),
+                    ))
                 }
                 ADD_TORRENT => {
                     let url = require_string_arg(args.as_ref(), "url")?;

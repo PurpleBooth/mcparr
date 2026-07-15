@@ -166,6 +166,22 @@ where
     vec![Content::text(text)]
 }
 
+/// Convert a domain value into a `JSON` [`Content`] block by first mapping it
+/// to a serialisable `DTO` representation.
+///
+/// This is the serialization boundary between the pure domain layer (which has
+/// no `serde` derives) and the `MCP` transport layer. The `to_dto` closure
+/// converts the domain value to a `DTO` that implements [`Serialize`], which
+/// is then serialised to `JSON` text.
+fn domain_content<D, T, F>(domain: D, to_dto: F) -> Vec<Content>
+where
+    T: Serialize,
+    F: FnOnce(D) -> T,
+{
+    let dto = to_dto(domain);
+    json_content(&dto)
+}
+
 /// Wrap an error message in a single-element [`Vec`] containing a text
 /// [`Content`] block, suitable for returning from
 /// [`ToolHandler::call`](mcparr_server::ToolHandler::call) as a tool-level

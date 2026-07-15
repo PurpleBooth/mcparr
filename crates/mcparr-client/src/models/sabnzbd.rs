@@ -1,18 +1,23 @@
-//! `serde` models for the `SABnzbd` queue `API`.
+//! `serde` `DTO`s for the `SABnzbd` queue `API`.
+//!
+//! These structs mirror the `JSON` wire format and convert to and from the
+//! pure domain types in [`mcparr_domain`].
 
+use mcparr_domain::{Queue, QueueSlot};
 use serde::{Deserialize, Serialize};
 
-/// Wrapper for the top-level `SABnzbd` response, which nests the queue under a
-/// `queue` key.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct QueueWrapper {
+/// `DTO` wrapper for the top-level `SABnzbd` response, which nests the queue
+/// under a `queue` key.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct QueueWrapperDto {
     /// The nested queue payload.
-    pub queue: Queue,
+    pub queue: QueueDto,
 }
 
-/// Top-level queue payload from `GET /api?mode=queue&output=json`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct Queue {
+/// `DTO` for the top-level queue payload from
+/// `GET /api?mode=queue&output=json`.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct QueueDto {
     /// Overall queue status (`Downloading`, `Paused`, …).
     pub status: String,
     /// Whether the queue is globally paused.
@@ -22,12 +27,12 @@ pub struct Queue {
     /// Human-readable current speed string.
     pub speed: String,
     /// Individual download slots in the queue.
-    pub slots: Vec<QueueSlot>,
+    pub slots: Vec<QueueSlotDto>,
 }
 
-/// A single entry within the `SABnzbd` queue.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct QueueSlot {
+/// `DTO` for a single entry within the `SABnzbd` queue.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct QueueSlotDto {
     /// `SABnzbd` internal `nzo` identifier.
     pub nzo_id: String,
     /// Display name of the queued `NZB`.
@@ -42,9 +47,59 @@ pub struct QueueSlot {
     pub percentage: String,
 }
 
+impl From<QueueDto> for Queue {
+    fn from(dto: QueueDto) -> Self {
+        Self {
+            status: dto.status,
+            paused: dto.paused,
+            noofslots: dto.noofslots,
+            speed: dto.speed,
+            slots: dto.slots.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<Queue> for QueueDto {
+    fn from(domain: Queue) -> Self {
+        Self {
+            status: domain.status,
+            paused: domain.paused,
+            noofslots: domain.noofslots,
+            speed: domain.speed,
+            slots: domain.slots.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<QueueSlotDto> for QueueSlot {
+    fn from(dto: QueueSlotDto) -> Self {
+        Self {
+            nzo_id: dto.nzo_id,
+            filename: dto.filename,
+            status: dto.status,
+            size: dto.size,
+            sizeleft: dto.sizeleft,
+            percentage: dto.percentage,
+        }
+    }
+}
+
+impl From<QueueSlot> for QueueSlotDto {
+    fn from(domain: QueueSlot) -> Self {
+        Self {
+            nzo_id: domain.nzo_id,
+            filename: domain.filename,
+            status: domain.status,
+            size: domain.size,
+            sizeleft: domain.sizeleft,
+            percentage: domain.percentage,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Queue, QueueSlot};
+    use super::{QueueDto, QueueSlotDto};
 
     #[test]
     fn deserialises_a_queue_with_slots() {
@@ -72,7 +127,7 @@ mod tests {
                 }
             ]
         });
-        let queue: Queue = serde_json::from_value(json.clone())
+        let queue: QueueDto = serde_json::from_value(json.clone())
             .expect("a queue object with slots should round-trip through serde");
         assert_eq!(
             queue.status, "Downloading",
@@ -95,7 +150,7 @@ mod tests {
             2,
             "two slot objects should deserialise into two entries"
         );
-        let first: &QueueSlot = queue
+        let first: &QueueSlotDto = queue
             .slots
             .first()
             .expect("the queue should contain at least one slot");
@@ -107,12 +162,48 @@ mod tests {
             first.percentage, "53",
             "percentage should remain a string as emitted by SABnzbd"
         );
-        let reparsed: Queue = serde_json::from_value(json)
+        let reparsed: QueueDto = serde_json::from_value(json)
             .expect("the queue object should survive a second round-trip");
         assert_eq!(
             reparsed.slots.len(),
             queue.slots.len(),
             "a second deserialisation should yield the same slot count"
         );
+    }
+
+    #[test]
+    fn queue_dto_round_trips_through_domain() {
+        let dto = QueueDto {
+            status: "Downloading".into(),
+            paused: false,
+            noofslots: 1,
+            speed: "1 MB/s".into(),
+            slots: vec![QueueSlotDto {
+                nzo_id: "abc".into(),
+                filename: "test.nzb".into(),
+                status: "Downloading".into(),
+                size: "1 GB".into(),
+                sizeleft: "500 MB".into(),
+                percentage: "50".into(),
+            }],
+        };
+        let domain: mcparr_domain::Queue = dto.clone().into();
+        let back: QueueDto = domain.into();
+        assert_eq!(dto, back, "DTO should round-trip through the domain type");
+    }
+
+    #[test]
+    fn queue_slot_dto_round_trips_through_domain() {
+        let dto = QueueSlotDto {
+            nzo_id: "abc".into(),
+            filename: "test.nzb".into(),
+            status: "Downloading".into(),
+            size: "1 GB".into(),
+            sizeleft: "500 MB".into(),
+            percentage: "50".into(),
+        };
+        let domain: mcparr_domain::QueueSlot = dto.clone().into();
+        let back: QueueSlotDto = domain.into();
+        assert_eq!(dto, back, "DTO should round-trip through the domain type");
     }
 }

@@ -12,6 +12,7 @@ categories = ["api-bindings"]
 
 [dependencies]
 mcparr-client.workspace = true
+mcparr-domain.workspace = true
 mcparr-server.workspace = true
 rmcp.workspace = true
 serde.workspace = true

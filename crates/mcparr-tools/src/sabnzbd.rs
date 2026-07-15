@@ -5,7 +5,8 @@ use mcparr_server::{ToolCategory, ToolHandler, ToolOutput};
 use rmcp::model::Tool;
 
 use crate::{
-    arg_tool, err_content, json_content, no_arg_mut_tool, no_arg_tool, require_string_arg,
+    arg_tool, domain_content, err_content, json_content, no_arg_mut_tool, no_arg_tool,
+    require_string_arg,
 };
 
 /// Tool name for fetching the download queue.
@@ -194,7 +195,7 @@ impl ToolHandler for SabnzbdTools {
             match name.as_str() {
                 QUEUE_STATUS => {
                     let queue = client.queue().await.map_err(|err| err_content(&err))?;
-                    Ok(json_content(&queue))
+                    Ok(domain_content(queue, mcparr_client::QueueDto::from))
                 }
                 ADD_NZB => {
                     let url = require_string_arg(args.as_ref(), "url")?;

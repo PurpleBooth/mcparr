@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::error::ClientError;
-use crate::models::{Queue, QueueWrapper};
+use crate::models::QueueWrapperDto;
 use crate::oauth::TokenManager;
 use crate::url_builder::build_query_url;
 
@@ -120,7 +120,7 @@ impl SabnzbdClient {
     /// Returns [`ClientError::Http`] on transport failure, or
     /// [`ClientError::BadStatus`] when the upstream replies with a non-success
     /// `HTTP` status.
-    pub async fn queue(&self) -> Result<Queue, ClientError> {
+    pub async fn queue(&self) -> Result<mcparr_domain::Queue, ClientError> {
         let url = build_query_url(
             &self.base_url,
             "/api",
@@ -132,8 +132,8 @@ impl SabnzbdClient {
         )?;
         let response = self.get_authenticated(url.as_str()).await?.send().await?;
         let response = crate::http::ensure_success(response).await?;
-        let wrapper: QueueWrapper = response.json().await?;
-        Ok(wrapper.queue)
+        let wrapper: QueueWrapperDto = response.json().await?;
+        Ok(wrapper.queue.into())
     }
 
     /// Add an `NZB` by `URL` via `GET /api?mode=addurl&output=json&name=<url>`.

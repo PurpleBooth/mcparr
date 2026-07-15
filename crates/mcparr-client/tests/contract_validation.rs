@@ -14,7 +14,10 @@
 use std::fs;
 
 use jsonschema::Validator;
-use mcparr_client::{QbittorrentClient, SabnzbdClient, ServarrClient};
+use mcparr_client::{
+    QbittorrentClient, QueueDto, SabnzbdClient, SeriesDto, ServarrClient, SystemStatusDto,
+    TorrentDto,
+};
 use mcparr_mock::MockServer;
 use serde_json::Value;
 
@@ -44,7 +47,9 @@ fn assert_valid(schema_text: &str, validator: &Validator, instance: &Value) {
 }
 
 mod servarr {
-    use super::{API_KEY, MockServer, ServarrClient, assert_valid, load_schema};
+    use super::{
+        API_KEY, MockServer, SeriesDto, ServarrClient, SystemStatusDto, assert_valid, load_schema,
+    };
 
     #[tokio::test]
     async fn mock_series_output_matches_openapi_contract() {
@@ -58,7 +63,8 @@ mod servarr {
             .series()
             .await
             .expect("the client should fetch the series list");
-        let json = serde_json::to_value(&series)
+        let dtos: Vec<SeriesDto> = series.into_iter().map(SeriesDto::from).collect();
+        let json = serde_json::to_value(&dtos)
             .expect("series should serialise back to JSON for schema validation");
 
         // The endpoint returns an array — validate each element.
@@ -86,14 +92,15 @@ mod servarr {
             .system_status()
             .await
             .expect("the client should fetch system status");
-        let json = serde_json::to_value(&status)
+        let dto = SystemStatusDto::from(status);
+        let json = serde_json::to_value(&dto)
             .expect("system status should serialise back to JSON for schema validation");
         assert_valid(schema_text, &validator, &json);
     }
 }
 
 mod qbittorrent {
-    use super::{API_KEY, MockServer, QbittorrentClient, assert_valid, load_schema};
+    use super::{API_KEY, MockServer, QbittorrentClient, TorrentDto, assert_valid, load_schema};
 
     #[tokio::test]
     async fn mock_torrent_output_matches_api_contract() {
@@ -112,7 +119,8 @@ mod qbittorrent {
             .torrents()
             .await
             .expect("the client should fetch the torrent list");
-        let json = serde_json::to_value(&torrents)
+        let dtos: Vec<TorrentDto> = torrents.into_iter().map(TorrentDto::from).collect();
+        let json = serde_json::to_value(&dtos)
             .expect("torrents should serialise back to JSON for schema validation");
 
         let array = json
@@ -129,7 +137,7 @@ mod qbittorrent {
 }
 
 mod sabnzbd {
-    use super::{API_KEY, MockServer, SabnzbdClient, assert_valid, load_schema};
+    use super::{API_KEY, MockServer, QueueDto, SabnzbdClient, assert_valid, load_schema};
 
     #[tokio::test]
     async fn mock_queue_output_matches_api_contract() {
@@ -145,7 +153,8 @@ mod sabnzbd {
             .expect("the client should fetch the queue");
 
         // Re-wrap in the top-level { "queue": ... } shape the real API returns.
-        let queue_json = serde_json::to_value(&queue)
+        let queue_dto = QueueDto::from(queue);
+        let queue_json = serde_json::to_value(&queue_dto)
             .expect("queue should serialise back to JSON for schema validation");
         let wrapper = serde_json::json!({ "queue": queue_json });
         assert_valid(schema_text, &validator, &wrapper);

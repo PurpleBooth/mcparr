@@ -1,10 +1,14 @@
-//! `serde` model for the `qBittorrent` `Web API` torrent listing.
+//! `serde` `DTO` for the `qBittorrent` `Web API` torrent listing.
+//!
+//! This struct mirrors the `JSON` wire format and converts to and from the
+//! pure domain type [`mcparr_domain::Torrent`].
 
+use mcparr_domain::Torrent;
 use serde::{Deserialize, Serialize};
 
-/// A single torrent entry from `GET /api/v2/torrents/info`.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct Torrent {
+/// `DTO` for a single torrent entry from `GET /api/v2/torrents/info`.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct TorrentDto {
     /// Info-hash identifying the torrent.
     pub hash: String,
     /// Human-readable name of the torrent.
@@ -27,9 +31,43 @@ pub struct Torrent {
     pub ratio: f64,
 }
 
+impl From<TorrentDto> for Torrent {
+    fn from(dto: TorrentDto) -> Self {
+        Self {
+            hash: dto.hash,
+            name: dto.name,
+            state: dto.state,
+            added_on: dto.added_on,
+            size: dto.size,
+            progress: dto.progress,
+            dlspeed: dto.dlspeed,
+            upspeed: dto.upspeed,
+            category: dto.category,
+            ratio: dto.ratio,
+        }
+    }
+}
+
+impl From<Torrent> for TorrentDto {
+    fn from(domain: Torrent) -> Self {
+        Self {
+            hash: domain.hash,
+            name: domain.name,
+            state: domain.state,
+            added_on: domain.added_on,
+            size: domain.size,
+            progress: domain.progress,
+            dlspeed: domain.dlspeed,
+            upspeed: domain.upspeed,
+            category: domain.category,
+            ratio: domain.ratio,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::Torrent;
+    use super::TorrentDto;
 
     #[test]
     fn deserialises_a_torrent() {
@@ -45,7 +83,7 @@ mod tests {
             "category": "iso",
             "ratio": 0.1
         }"#;
-        let torrent: Torrent = serde_json::from_str(json)
+        let torrent: TorrentDto = serde_json::from_str(json)
             .expect("a torrents/info entry should round-trip through serde");
         assert_eq!(
             torrent.hash, "abcdef0123456789abcdef0123456789abcdef01",
@@ -67,5 +105,24 @@ mod tests {
             torrent.category, "iso",
             "category should map from the JSON string"
         );
+    }
+
+    #[test]
+    fn torrent_dto_round_trips_through_domain() {
+        let dto = TorrentDto {
+            hash: "abc".into(),
+            name: "test".into(),
+            state: "downloading".into(),
+            added_on: 1_700_000_000,
+            size: 1_000_000,
+            progress: 0.5,
+            dlspeed: 100,
+            upspeed: 50,
+            category: "tv".into(),
+            ratio: 1.0,
+        };
+        let domain: mcparr_domain::Torrent = dto.clone().into();
+        let back: TorrentDto = domain.into();
+        assert_eq!(dto, back, "DTO should round-trip through the domain type");
     }
 }

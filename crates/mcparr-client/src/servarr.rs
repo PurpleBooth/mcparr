@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use crate::error::ClientError;
-use crate::models::{CommandStatus, Series, SystemStatus};
+use crate::models::{CommandStatusDto, SeriesDto, SystemStatusDto};
 use crate::oauth::TokenManager;
 use crate::url_builder::{build_query_url, build_url};
 
@@ -121,14 +121,14 @@ impl ServarrClient {
     /// Returns [`ClientError::Http`] on transport failure, or
     /// [`ClientError::BadStatus`] when the upstream replies with a non-success
     /// `HTTP` status.
-    pub async fn series(&self) -> Result<Vec<Series>, ClientError> {
+    pub async fn series(&self) -> Result<Vec<mcparr_domain::Series>, ClientError> {
         let url = build_url(&self.base_url, "/api/v3/series")?
             .as_str()
             .to_string();
         let response = self.get_authenticated(&url).await?.send().await?;
         let response = crate::http::ensure_success(response).await?;
-        let series: Vec<Series> = response.json().await?;
-        Ok(series)
+        let series: Vec<SeriesDto> = response.json().await?;
+        Ok(series.into_iter().map(Into::into).collect())
     }
 
     /// Fetch system status from `GET /api/v3/system/status`.
@@ -138,14 +138,14 @@ impl ServarrClient {
     /// Returns [`ClientError::Http`] on transport failure, or
     /// [`ClientError::BadStatus`] when the upstream replies with a non-success
     /// `HTTP` status.
-    pub async fn system_status(&self) -> Result<SystemStatus, ClientError> {
+    pub async fn system_status(&self) -> Result<mcparr_domain::SystemStatus, ClientError> {
         let url = build_url(&self.base_url, "/api/v3/system/status")?
             .as_str()
             .to_string();
         let response = self.get_authenticated(&url).await?.send().await?;
         let response = crate::http::ensure_success(response).await?;
-        let status: SystemStatus = response.json().await?;
-        Ok(status)
+        let status: SystemStatusDto = response.json().await?;
+        Ok(status.into())
     }
 
     /// Add a series to the library via `POST /api/v3/series`.
@@ -158,7 +158,11 @@ impl ServarrClient {
     /// Returns [`ClientError::Http`] on transport failure, or
     /// [`ClientError::BadStatus`] when the upstream replies with a non-success
     /// `HTTP` status.
-    pub async fn add_series(&self, title: &str, tvdb_id: i64) -> Result<Series, ClientError> {
+    pub async fn add_series(
+        &self,
+        title: &str,
+        tvdb_id: i64,
+    ) -> Result<mcparr_domain::Series, ClientError> {
         let url = build_url(&self.base_url, "/api/v3/series")?
             .as_str()
             .to_string();
@@ -169,8 +173,8 @@ impl ServarrClient {
             .send()
             .await?;
         let response = crate::http::ensure_success(response).await?;
-        let series: Series = response.json().await?;
-        Ok(series)
+        let series: SeriesDto = response.json().await?;
+        Ok(series.into())
     }
 
     /// Delete a series from the library via `DELETE /api/v3/series/{id}`.
@@ -198,14 +202,17 @@ impl ServarrClient {
     /// Trigger a series refresh via `POST /api/v3/command`.
     ///
     /// Posts a `RefreshSeries` command targeting the series identified by `id`.
-    /// The upstream returns a [`CommandStatus`] describing the queued command.
+    /// The upstream returns a [`mcparr_domain::CommandStatus`] describing the queued command.
     ///
     /// # Errors
     ///
     /// Returns [`ClientError::Http`] on transport failure, or
     /// [`ClientError::BadStatus`] when the upstream replies with a non-success
     /// `HTTP` status.
-    pub async fn refresh_series(&self, id: i64) -> Result<CommandStatus, ClientError> {
+    pub async fn refresh_series(
+        &self,
+        id: i64,
+    ) -> Result<mcparr_domain::CommandStatus, ClientError> {
         let url = build_url(&self.base_url, "/api/v3/command")?
             .as_str()
             .to_string();
@@ -216,8 +223,8 @@ impl ServarrClient {
             .send()
             .await?;
         let response = crate::http::ensure_success(response).await?;
-        let status: CommandStatus = response.json().await?;
-        Ok(status)
+        let status: CommandStatusDto = response.json().await?;
+        Ok(status.into())
     }
 
     // ---- Query endpoints (raw JSON passthrough) ----
