@@ -22,10 +22,10 @@ jobs:
       - name: Install Rust Toolchain
         uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
         with:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
 
-      - name: Set up Rust ${{ matrix.rust }}
-        run: rustup default ${{ matrix.rust }}
+      - name: Set up Rust ${ matrix.rust }
+        run: rustup default ${ matrix.rust }
 
       - name: Build example binaries
         run: cargo build --all-features --examples
@@ -45,11 +45,11 @@ jobs:
       - name: Install Rust Toolchain
         uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
         with:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
 
-      - name: Set up Rust ${{ matrix.rust }}
+      - name: Set up Rust ${ matrix.rust }
         run: |
-          rustup default ${{ matrix.rust }}
+          rustup default ${ matrix.rust }
           rustup component add rustfmt clippy
 
       - name: Check formatting
@@ -58,23 +58,22 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --all-features --all-targets -- -D warnings
 
-  # Dependency vulnerability gate — fails the pipeline when any crate in
-  # Cargo.lock has a known advisory.
+  # Dependency vulnerability gate -- Trivy scans Cargo.lock for known CVEs.
+  # Replaces cargo-audit (which requires compilation) with Trivy (pre-built binary).
   dependency-check:
-    name: Dependency check (cargo audit)
+    name: Dependency check (trivy)
     runs-on: codeberg-small
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
 
-      - name: Install Rust Toolchain
-        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
-        with:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
 
-      - name: Run cargo audit
-        run: cargo audit
+      - name: Run Trivy vulnerability scan
+        run: trivy fs --scanners vuln --exit-code 1 --ignore-unfixed .
 
-  # Static security gate — scans the whole checkout for known CVEs in
+  # Static security gate -- scans the whole checkout for known CVEs in
   # dependencies, hardcoded secrets, and infrastructure misconfigurations.
   static-security:
     name: Static security (trivy)
@@ -89,7 +88,7 @@ jobs:
       - name: Run Trivy filesystem scan
         run: trivy fs --scanners vuln,secret,misconfig --exit-code 1 .
 
-  # Signing gate — proves the signing toolchain is healthy on every push by
+  # Signing gate -- proves the signing toolchain is healthy on every push by
   # building a binary and signing it with an ephemeral key. The release
   # workflow signs the published artifacts with a persisted key.
   signing:
@@ -101,7 +100,7 @@ jobs:
       - name: Install Rust Toolchain
         uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
         with:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
 
       - name: Install Cosign
         run: |
@@ -136,7 +135,7 @@ jobs:
       - name: Install Rust Toolchain
         uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
         with:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
 
       - name: Install specdown
         uses: https://github.com/specdown/setup-specdown-action@v0.2.32
@@ -144,9 +143,16 @@ jobs:
       - name: Build release binaries
         run: cargo build --release
 
+      - name: Install not-another-openapi-proxy for integration tests
+        run: |
+          cargo install --git https://codeberg.org/PurpleBooth/not-another-openapi-proxy.git \
+            --root target/proxy-install not-another-openapi-proxy
+
       - name: Run specdown
         run: |
+          export PATH="$PATH:$(pwd)/target/proxy-install/bin"
           specdown run \
             --temporary-workspace-dir \
             --add-path "$(pwd)/target/release" \
+            --add-path "$(pwd)/target/proxy-install/bin" \
             $(find docs -type f -name '*.md' | sort)
