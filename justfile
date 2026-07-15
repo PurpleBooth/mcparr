@@ -32,3 +32,19 @@ refresh-schemas:
 # Run mutation testing on the shared library crates to verify test quality.
 mutants:
     cargo mutants -p mcparr-server -p mcparr-config -p mcparr-schema-gen
+
+# Run the integration tests: mcparr + not-another-openapi-proxy + stub server.
+# Builds the proxy from source, then runs the specdown integration specs that
+# exercise valid/invalid API calls, schema mismatches, content negotiation,
+# and error responses end-to-end through the proxy.
+test-integration:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "Building not-another-openapi-proxy from source..."
+    cargo install --git https://codeberg.org/PurpleBooth/not-another-openapi-proxy.git \
+        --root target/proxy-install not-another-openapi-proxy
+    export PATH="$PATH:$(pwd)/target/proxy-install/bin"
+    echo "Running integration specdown tests..."
+    specdown run --temporary-workspace-dir \
+        --add-path "$(pwd)/target/proxy-install/bin" \
+        $(find docs -name '*integration*' -name '*.md' | sort)

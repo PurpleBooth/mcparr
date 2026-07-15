@@ -143,9 +143,16 @@ jobs:
       - name: Build release binaries
         run: cargo build --release
 
+      - name: Install not-another-openapi-proxy for integration tests
+        run: |
+          cargo install --git https://codeberg.org/PurpleBooth/not-another-openapi-proxy.git \
+            --root target/proxy-install not-another-openapi-proxy
+
       - name: Run specdown
         run: |
+          export PATH="$PATH:$(pwd)/target/proxy-install/bin"
           specdown run \
             --temporary-workspace-dir \
             --add-path "$(pwd)/target/release" \
+            --add-path "$(pwd)/target/proxy-install/bin" \
             $(find docs -type f -name '*.md' | sort)
