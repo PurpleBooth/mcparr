@@ -58,21 +58,20 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --all-features --all-targets -- -D warnings
 
-  # Dependency vulnerability gate — fails the pipeline when any crate in
-  # Cargo.lock has a known advisory.
+  # Dependency vulnerability gate — Trivy scans Cargo.lock for known CVEs.
+  # Replaces cargo-audit (which requires compilation) with Trivy (pre-built binary).
   dependency-check:
-    name: Dependency check (cargo audit)
+    name: Dependency check (trivy)
     runs-on: codeberg-small
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
 
-      - name: Install Rust Toolchain
-        uses: https://codeberg.org/PurpleBooth/common-pipelines/actions/install-rust@main
-        with:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
 
-      - name: Run cargo audit
-        run: cargo audit
+      - name: Run Trivy vulnerability scan
+        run: trivy fs --scanners vuln --exit-code 1 --ignore-unfixed .
 
   # Static security gate — scans the whole checkout for known CVEs in
   # dependencies, hardcoded secrets, and infrastructure misconfigurations.
