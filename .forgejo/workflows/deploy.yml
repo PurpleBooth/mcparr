@@ -1,0 +1,83 @@
+name: CD: Deploy MCP Servers
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-deploy:
+    name: Build and deploy MCP server image
+    runs-on: codeberg-medium
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: https://codeberg.org/Codeberg-CI/actions_checkout@v4
+
+      - name: Set up docker buildx
+        uses: https://codeberg.org/Codeberg-CI/actions_docker_buildx@v2
+        with:
+          setup-buildx: true
+
+      - name: Login to Harbor registry
+        env:
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: |
+          echo "${HARBOR_USER}:${HARBOR_PASSWORD}" | base64 -w 0 | \
+            docker login -u "_json_key" --password-stdin ${{ secrets.HARBOR_HOST }}
+
+      - name: Build image
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          docker build -t ${{ secrets.HARBOR_HOST }}/mcparr:${IMAGE_TAG} -f Containerfile .
+
+      - name: Push to Harbor
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          docker push ${{ secrets.HARBOR_HOST }}/mcparr:${IMAGE_TAG}
+          docker tag ${{ secrets.HARBOR_HOST }}/mcparr:${IMAGE_TAG} ${{ secrets.HARBOR_HOST }}/mcparr:latest
+          docker push ${{ secrets.HARBOR_HOST }}/mcparr:latest
+
+      - name: Trigger K8s rollout
+        env:
+          KUBECONFIG: ${{ secrets.KUBECONFIG_DATA }}
+        run: |
+          echo "$KUBECONFIG" | base64 -d > /tmp/kubeconfig
+          export KUBECONFIG=/tmp/kubeconfig
+          kubectl rollout restart deployment/mcparr -n hermes-agent-83f5f053 || true
+          kubectl rollout status deployment/mcparr -n hermes-agent-83f5f053 --timeout=300s
+
+      - name: Health check
+        env:
+          KUBECONFIG: ${{ secrets.KUBECONFIG_DATA }}
+        run: |
+          echo "$KUBECONFIG" | base64 -d > /tmp/kubeconfig
+          export KUBECONFIG=/tmp/kubeconfig
+          kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=mcparr \
+            -n hermes-agent-83f5f053 --timeout=180s
+
+      - name: Rollback on failure
+        if: failure()
+        env:
+          KUBECONFIG: ${{ secrets.KUBECONFIG_DATA }}
+        run: |
+          echo "$KUBECONFIG" | base64 -d > /tmp/kubeconfig
+          export KUBECONFIG=/tmp/kubeconfig
+          kubectl rollout undo deployment/mcparr -n hermes-agent-83f5f053
+
+      - name: Notify Telegram
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          STATUS="${{ job.status }}"
+          MESSAGE="mcparr CD: ${STATUS} - commit ${{ github.sha }}"
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" -d "text=${MESSAGE}"
