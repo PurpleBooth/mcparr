@@ -40,7 +40,7 @@ struct RpcResponse {
 /// `NZBGet` authenticates via `HTTP` basic authentication
 /// (`username:password`), `NOT` via an `API` key — this is a different
 /// mechanism from every other app supported by `mcparr`. The credentials are
-/// attached to every request using `reqwest`'s [`.basic_auth()`] builder. When
+/// attached to every request using `reqwest`'s `.basic_auth()` builder. When
 /// the upstream sits behind an `OAuth2` proxy, a [`TokenManager`] may be
 /// attached via [`NzbgetClient::with_oauth`] to add a `Bearer` token alongside
 /// the basic-auth header.

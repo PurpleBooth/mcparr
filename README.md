@@ -1,8 +1,9 @@
 # mcparr
 
-Model Context Protocol (`MCP`) servers for the media-management stack running in
-the cluster — `Lidarr`, `Sonarr`, `Radarr`, `LazyLibrarian`, `SABnzbd`,
-`qBittorrent`, and `Prowlarr`. One codebase, one binary per service.
+Model Context Protocol (`MCP`) servers for the media-management stack running
+in the cluster — `Sonarr`, `Radarr`, `Lidarr`, `LazyLibrarian`, `SABnzbd`,
+`qBittorrent`, `Prowlarr`, `Overseerr`, `Readarr`, `Whisparr`, `Bazarr`,
+`Mylar`, `Kapowarr`, and `Nzbget`. One codebase, one binary per service.
 
 ## Why does this exist?
 
@@ -40,31 +41,24 @@ target/debug/lidarr --help
 
 ## Services
 
-| Binary          | Upstream      | `URL` env var             | `API` key env var             |
-|-----------------|---------------|---------------------------|-------------------------------|
-| `lidarr`        | Music manager | `LIDARR_URL`              | `LIDARR_API_KEY`              |
-| `sonarr`        | `TV` manager  | `SONARR_URL`              | `SONARR_API_KEY`              |
-| `radarr`        | Film manager  | `RADARR_URL`              | `RADARR_API_KEY`              |
-| `lazylibrarian` | Book manager  | `LAZYLIBRARIAN_URL`       | `LAZYLIBRARIAN_API_KEY`       |
-| `sabnzbd`       | Usenet        | `SABNZBD_URL`             | `SABNZBD_API_KEY`             |
-| `qbittorrent`   | `BitTorrent`  | `QBITTORRENT_URL`         | `QBITTORRENT_API_KEY`         |
-| `prowlarr`      | Indexer       | `PROWLARR_URL`            | `PROWLARR_API_KEY`            |
-| `overseerr`     | Request mgr   | `OVERSEERR_URL`           | `OVERSEERR_API_KEY`           |
-| `readarr`       | eBook mgr     | `READARR_URL`             | `READARR_API_KEY`             |
-| `whisparr`      | Adult content | `WHISPARR_URL`            | `WHISPARR_API_KEY`            |
+| Binary          | Upstream         | `URL` env var             | `API` key env var             |
+|-----------------|------------------|---------------------------|-------------------------------|
+| `sonarr`        | `TV` manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
+| `radarr`        | Film manager     | `RADARR_URL`              | `RADARR_API_KEY`              |
+| `lidarr`        | Music manager     | `LIDARR_URL`              | `LIDARR_API_KEY`              |
+| `lazylibrarian` | Book manager     | `LAZYLIBRARIAN_URL`       | `LAZYLIBRARIAN_API_KEY`       |
+| `sabnzbd`       | Usenet           | `SABNZBD_URL`             | `SABNZBD_API_KEY`             |
+| `qbittorrent`   | `BitTorrent`     | `QBITTORRENT_URL`         | `QBITTORRENT_USERNAME` / `_PASSWORD` |
+| `prowlarr`      | Indexer          | `PROWLARR_URL`            | `PROWLARR_API_KEY`            |
+| `overseerr`     | Request mgr      | `OVERSEERR_URL`           | `OVERSEERR_API_KEY`           |
+| `readarr`       | eBook mgr        | `READARR_URL`             | `READARR_API_KEY`             |
+| `whisparr`      | Adult content    | `WHISPARR_URL`            | `WHISPARR_API_KEY`            |
+| `bazarr`        | Subtitles        | `BAZARR_URL`              | `BAZARR_API_KEY`              |
+| `mylar`         | Comics manager   | `MYLAR_URL`               | `MYLAR_API_KEY`               |
+| `kapowarr`      | Comics manager   | `KAPOWARR_URL`            | `KAPOWARR_API_KEY`            |
+| `nzbget`         | Usenet          | `NZBGET_URL`              | `NZBGET_API_KEY`              |
 
 ## Documentation
-
-Reference (lists of stuff):
-
-- [Binaries and configuration](docs/references/binaries.md) — every binary, its
-  `CLI` flags, and environment variables
-- [Error reference](docs/references/errors.md) — how config errors are reported
-  with `miette` diagnostics
-- [Troubleshooting](docs/references/troubleshooting.md) — every error condition,
-  its cause, and how to fix it
-- [Alternatives](docs/references/alternatives.md) — other approaches to
-  bridging media services to `MCP`, and why this project chose its design
 
 Tasks (activities a user might want to achieve):
 
@@ -79,7 +73,7 @@ Tasks (activities a user might want to achieve):
 - [Serve over HTTP or HTTPS](docs/tasks/serve-http.md) — switch from `stdio`
   to network transport
 
-Per-tool tests:
+Per-tool recipes:
 
 - [list_series](docs/tasks/tool-list-series.md) — list monitored series from a
   `Servarr`-family instance
@@ -97,6 +91,19 @@ Per-tool tests:
   `LazyLibrarian`
 - [list_authors](docs/tasks/tool-lazylibrarian-authors.md) — list all authors
   from `LazyLibrarian`
+
+Reference (tables of options, flags, types, and contracts):
+
+- [Tool reference](docs/references/tools.md) — every `MCP` tool, its category,
+  arguments, and response shape, grouped by service family
+- [Binaries and configuration](docs/references/binaries.md) — every binary, its
+  `CLI` flags, and environment variables
+- [Error reference](docs/references/errors.md) — how config errors are reported
+  with `miette` diagnostics
+- [Troubleshooting](docs/references/troubleshooting.md) — every error condition,
+  its cause, and how to fix it
+- [Alternatives](docs/references/alternatives.md) — other approaches to
+  bridging media services to `MCP`, and why this project chose its design
 
 ## Architecture
 

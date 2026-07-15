@@ -32,7 +32,7 @@ use crate::error::AuthError;
 /// When the issuer is wired into an `HTTP`/`HTTPS` transport, the
 /// `POST /oauth/token` endpoint validates the `client_id` / `client_secret`
 /// supplied by the caller against [`TokenIssuer::client_id`] and
-/// [`TokenIssuer::client_secret`]. Set them with
+/// `TokenIssuer::client_secret`. Set them with
 /// [`TokenIssuer::with_client_credentials`].
 pub struct TokenIssuer {
     /// The `iss` claim placed in every issued token.

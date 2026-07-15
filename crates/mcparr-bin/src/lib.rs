@@ -11,7 +11,7 @@
 //! entry point that defines a [`ServiceConfig`] and a tool-factory closure,
 //! then calls [`run_service`]. The factory receives the parsed connection
 //! arguments and returns a tool handler implementing
-//! [`ToolHandler`](mcparr_server::ToolHandler) + [`OAuthCapable`].
+//! [`ToolHandler`] + [`OAuthCapable`].
 
 mod cli;
 pub use cli::ServiceArgs;

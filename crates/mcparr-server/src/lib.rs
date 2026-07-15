@@ -38,7 +38,7 @@ pub trait OAuthCapable {
 /// failure.
 pub type ToolOutput = Result<Vec<Content>, Vec<Content>>;
 
-/// The category a tool belongs to, used by [`McpServer`](dispatch::McpServer)
+/// The category a tool belongs to, used by [`McpServer`]
 /// for access control.
 ///
 /// Categories form a hierarchy: each mode permits the categories below it.

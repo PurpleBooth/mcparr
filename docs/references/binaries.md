@@ -1,6 +1,6 @@
 # Binaries and configuration
 
-> Reference: the seven `mcparr` binaries, their `CLI` flags, and environment
+> Reference: the fourteen `mcparr` binaries, their `CLI` flags, and environment
 > variables.
 
 ## Build
@@ -9,13 +9,32 @@
 cargo build
 ```
 
-## The seven binaries
+## The fourteen binaries
 
 ```shell,script(name="binaries-exist")
-for svc in lidarr sonarr radarr lazylibrarian sabnzbd qbittorrent prowlarr overseerr readarr whisparr; do
+for svc in bazarr kapowarr lazylibrarian lidarr mylar nzbget overseerr prowlarr qbittorrent radarr readarr sabnzbd sonarr whisparr; do
     test -x "target/debug/$svc"
 done
 ```
+
+## Services
+
+| Binary          | Upstream         | `URL` env var             | `API` key env var             |
+|-----------------|------------------|---------------------------|-------------------------------|
+| `bazarr`        | Subtitles        | `BAZARR_URL`              | `BAZARR_API_KEY`              |
+| `kapowarr`      | Comics manager   | `KAPOWARR_URL`            | `KAPOWARR_API_KEY`            |
+| `lazylibrarian` | Book manager     | `LAZYLIBRARIAN_URL`       | `LAZYLIBRARIAN_API_KEY`       |
+| `lidarr`        | Music manager    | `LIDARR_URL`              | `LIDARR_API_KEY`              |
+| `mylar`         | Comics manager   | `MYLAR_URL`               | `MYLAR_API_KEY`               |
+| `nzbget`         | Usenet          | `NZBGET_URL`              | `NZBGET_API_KEY`              |
+| `overseerr`     | Request mgr      | `OVERSEERR_URL`           | `OVERSEERR_API_KEY`           |
+| `prowlarr`      | Indexer          | `PROWLARR_URL`            | `PROWLARR_API_KEY`            |
+| `qbittorrent`   | `BitTorrent`     | `QBITTORRENT_URL`         | `QBITTORRENT_USERNAME` / `_PASSWORD` |
+| `radarr`        | Film manager     | `RADARR_URL`              | `RADARR_API_KEY`              |
+| `readarr`       | eBook mgr        | `READARR_URL`             | `READARR_API_KEY`             |
+| `sabnzbd`       | Usenet           | `SABNZBD_URL`             | `SABNZBD_API_KEY`             |
+| `sonarr`        | `TV` manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
+| `whisparr`      | Adult content    | `WHISPARR_URL`            | `WHISPARR_API_KEY`            |
 
 ## Per-service flags and environment variables
 
@@ -87,20 +106,15 @@ additive: a request succeeds if it satisfies *any* configured authenticator.
 ## Service-to-env-prefix mapping
 
 ```shell,script(name="env-prefixes")
-target/debug/lidarr --help | grep -q 'LIDARR_URL'
-target/debug/sonarr --help | grep -q 'SONARR_URL'
-target/debug/radarr --help | grep -q 'RADARR_URL'
-target/debug/lazylibrarian --help | grep -q 'LAZYLIBRARIAN_URL'
-target/debug/sabnzbd --help | grep -q 'SABNZBD_URL'
-target/debug/qbittorrent --help | grep -q 'QBITTORRENT_URL'
-target/debug/prowlarr --help | grep -q 'PROWLARR_URL'
-target/debug/overseerr --help | grep -q 'OVERSEERR_URL'
+for svc in bazarr kapowarr lazylibrarian lidarr mylar nzbget overseerr prowlarr qbittorrent radarr readarr sabnzbd sonarr whisparr; do
+    target/debug/$svc --help | grep -q "$(echo $svc | tr '[:lower:]' '[:upper:]')_URL"
+done
 ```
 
 ## Version
 
 ```shell,script(name="version")
-for svc in lidarr sonarr radarr lazylibrarian sabnzbd qbittorrent prowlarr overseerr; do
+for svc in bazarr kapowarr lazylibrarian lidarr mylar nzbget overseerr prowlarr qbittorrent radarr readarr sabnzbd sonarr whisparr; do
     target/debug/$svc --version | grep -q '0\\.1\\.0'
 done
 ```
@@ -108,7 +122,7 @@ done
 ## Flags appear in `--help`
 
 ```shell,script(name="help-flags")
-for svc in lidarr sonarr radarr lazylibrarian sabnzbd qbittorrent prowlarr; do
+for svc in bazarr kapowarr lazylibrarian lidarr mylar nzbget overseerr prowlarr qbittorrent radarr readarr sabnzbd sonarr whisparr; do
     target/debug/$svc --help | grep -q -- --url
     target/debug/$svc --help | grep -q -- --mode
     target/debug/$svc --help | grep -q -- --jwks-url
