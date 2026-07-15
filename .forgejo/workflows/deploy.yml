@@ -1,4 +1,4 @@
-name: CD: Deploy MCP Servers
+name: "CD: Deploy MCP Servers"
 
 on:
   push:
