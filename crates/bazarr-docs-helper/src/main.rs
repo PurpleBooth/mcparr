@@ -62,11 +62,7 @@ async fn main() -> miette::Result<()> {
 }
 
 /// Download the `API` documentation from the running container.
-async fn fetch_docs(
-    container_name: &str,
-    port: &str,
-    output: &str,
-) -> miette::Result<()> {
+async fn fetch_docs(container_name: &str, port: &str, output: &str) -> miette::Result<()> {
     println!("Waiting for Bazarr to become healthy …");
     let base = format!("http://localhost:{port}");
 
@@ -116,22 +112,17 @@ async fn fetch_docs(
 
     for path in &candidates {
         let url = format!("{base}{path}");
-        let result = run_docker([
-            "exec",
-            container_name,
-            "curl",
-            "--silent",
-            "--fail",
-            &url,
-        ])
-        .await;
+        let result = run_docker(["exec", container_name, "curl", "--silent", "--fail", &url]).await;
 
         if let Ok(body) = result {
             if !body.is_empty() && (body.contains("\"swagger\"") || body.contains("\"openapi\"")) {
                 let out_path = PathBuf::from(output);
                 std::fs::write(&out_path, &body)
                     .map_err(|e| miette::miette!("failed to write {output}: {e}"))?;
-                println!("Downloaded API docs ({url}) → {output} ({} bytes)", body.len());
+                println!(
+                    "Downloaded API docs ({url}) → {output} ({} bytes)",
+                    body.len()
+                );
                 return Ok(());
             }
         }
