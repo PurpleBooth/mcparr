@@ -71,3 +71,14 @@ pedantic = "deny"
 # do not deny, per the project lint policy ("deny all but nursery").
 # `restriction` is intentionally absent: clippy itself warns that the
 # restriction group is not meant to be enabled as a whole.
+[profile.release-max]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+debug-assertions = false
+overflow-checks = false
+incremental = false
+strip = "symbols"
