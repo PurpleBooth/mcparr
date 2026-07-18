@@ -14,7 +14,10 @@
 //! [`ToolHandler`] + [`OAuthCapable`].
 
 mod cli;
+mod cli_derive;
+
 pub use cli::ServiceArgs;
+pub use cli_derive::{parse_args_from, try_parse_args_from};
 
 use mcparr_auth::{AuthProvider, AuthValidation, TokenIssuer};
 use mcparr_client::OAuthConfig;
@@ -113,7 +116,7 @@ where
     H: ToolHandler + OAuthCapable + Clone,
     F: FnOnce(&ServiceArgs) -> H,
 {
-    let args = cli::parse(
+    let args = cli_derive::parse(
         config.name,
         config.description,
         config.env_prefix,
