@@ -25,7 +25,7 @@ One tool implementation backs every binary that shares an API family:
 |-------------|-------------|------------|
 | `sonarr`, `radarr`, `lidarr`, `prowlarr`, `readarr`, `whisparr` | Servarr | 30 |
 | `bazarr` | Bazarr | 24 |
-| `overseerr` | Overseerr | 17 |
+| `overseerr`, `seerr` | Overseerr | 17 |
 | `sabnzbd` | SABnzbd | 17 |
 | `kapowarr` | Kapowarr | 21 |
 | `nzbget` | NZBGet | 12 |
@@ -33,7 +33,7 @@ One tool implementation backs every binary that shares an API family:
 | `lazylibrarian` | LazyLibrarian | 12 |
 | `qbittorrent` | qBittorrent | 5 |
 
-Total: 149 tools across 14 binaries.
+Total: 149 tools across 15 binaries.
 
 ---
 
@@ -131,7 +131,7 @@ Backs `bazarr`.
 
 ## Overseerr
 
-Backs `overseerr`. Endpoints call `GET /api/v1/...`.
+Backs `overseerr` and `seerr`. Endpoints call `GET /api/v1/...`.
 
 ### Query tools
 
@@ -352,5 +352,6 @@ Every tool returns a `tools/call` result with a single text content block:
 
 The `text` field contains the upstream `JSON` response, pretty-printed. On
 failure the result carries `isError: true` with the error message in the text
-block (see the [error reference](errors.md) and
+block (see the per-binary error references, e.g.
+[lidarr-mcparr](lidarr-mcparr-errors.md), and
 [troubleshooting](troubleshooting.md)).

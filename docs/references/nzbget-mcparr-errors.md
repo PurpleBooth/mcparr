@@ -1,58 +1,103 @@
-# Error reference
+# nzbget-mcparr errors
 
-> Reference: how `mcparr` servers report errors and what each error means.
+The binary validates the upstream connection settings before starting and reports problems as miette diagnostics.
 
-## Invalid upstream `URL` is rejected
+## Missing configuration
 
-A `URL` without an `HTTP(S)` scheme is rejected with a `miette` diagnostic
-naming the relevant environment variable:
+Running without a URL or credentials fails argument parsing:
 
-```shell,script(name="reject-schemeless", expected_exit_code=1)
-target/debug/lidarr-mcparr --url lidarr:8686 --api-key x
+``` shell,script(name="nzbget-missing-config",expected_exit_code=2)
+nzbget-mcparr
 ```
 
-```shell,script(name="reject-schemeless-help")
-set +e
-target/debug/lidarr-mcparr --url lidarr:8686 --api-key x 2>&1 \
-    | grep 'set LIDARR_URL (or pass --url) to a value beginning with http'
+``` shell,verify(script_name="nzbget-missing-config",stream=stderr)
+error: the following required arguments were not provided:
+  --url <URL>
+
+Usage: nzbget-mcparr --url <URL>
+
+For more information, try '--help'.
 ```
 
-A non-`HTTP` scheme is rejected:
+## Invalid upstream URL
 
-```shell,script(name="reject-ftp", expected_exit_code=1)
-target/debug/lidarr-mcparr --url ftp://lidarr --api-key x
+A URL without an HTTP(S) scheme is rejected, naming the environment variable to fix:
+
+``` shell,script(name="nzbget-schemeless-url",expected_exit_code=1)
+nzbget-mcparr --url nzbget:6789 --username x --password y
 ```
 
-## Valid `URL` is accepted
+``` shell,verify(script_name="nzbget-schemeless-url",stream=stderr)
+Error: mcparr::config::invalid_url
 
-```shell,script(name="accept-valid")
-target/debug/lidarr-mcparr --url http://lidarr:8686 --api-key x
+  × NZBGet: upstream URL is not valid HTTP(S): nzbget:6789
+  help: set NZBGET_URL (or pass --url) to a value beginning with http:// or
+        https://
+
 ```
 
-## Blank `API` key is rejected
+A non-HTTP scheme is rejected the same way:
 
-```shell,script(name="reject-empty-key", expected_exit_code=1)
-target/debug/lidarr-mcparr --url http://lidarr:8686 --api-key ""
+``` shell,script(name="nzbget-ftp-url",expected_exit_code=1)
+nzbget-mcparr --url ftp://nzbget --username x --password y
 ```
 
-```shell,script(name="reject-empty-key-help")
-set +e
-target/debug/lidarr-mcparr --url http://lidarr:8686 --api-key "" 2>&1 \
-    | grep 'set LIDARR_API_KEY (or pass --api-key) to a non-blank value'
+``` shell,verify(script_name="nzbget-ftp-url",stream=stderr)
+Error: mcparr::config::invalid_url
+
+  × NZBGet: upstream URL is not valid HTTP(S): ftp://nzbget
+  help: set NZBGET_URL (or pass --url) to a value beginning with http:// or
+        https://
+
 ```
 
-## Environment variables work the same as flags
+## Blank credentials
 
-```shell,script(name="env-only-valid")
-LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=x target/debug/lidarr-mcparr
+Blank credentials are rejected, naming the environment variable to fix:
+
+``` shell,script(name="nzbget-blank-credential",expected_exit_code=1)
+nzbget-mcparr --url http://nzbget:6789 --username "" --password y
 ```
 
-```shell,script(name="env-only-invalid", expected_exit_code=1)
-LIDARR_URL=bad LIDARR_API_KEY=x target/debug/lidarr-mcparr
+``` shell,verify(script_name="nzbget-blank-credential",stream=stderr)
+Error: mcparr::config::missing_api_key
+
+  × NZBGet: upstream API key is empty
+  help: set NZBGET_USERNAME (or pass --api-key) to a non-blank value
+
 ```
 
-A flag overrides the environment variable:
+## Environment variables
 
-```shell,script(name="flag-overrides-env")
-LIDARR_URL=bad LIDARR_API_KEY=x target/debug/lidarr-mcparr --url http://override:1
+Environment variables work the same as flags. With a valid URL and
+credentials in the environment, the binary starts and waits for the MCP
+initialize handshake on stdin; with stdin closed it exits with a
+transport error:
+
+``` shell,script(name="nzbget-env-only-valid",expected_exit_code=1)
+NZBGET_URL=http://nzbget:6789 NZBGET_USERNAME=x NZBGET_PASSWORD=y nzbget-mcparr
 ```
+
+``` shell,verify(script_name="nzbget-env-only-valid",stream=stderr)
+Error: mcparr::transport::server
+
+  × MCP server error: connection closed: initialize request
+  help: check the server logs for details on the initialization failure
+
+```
+
+A flag overrides the environment variable, so a blank flag value is
+rejected even when the environment variable is set:
+
+``` shell,script(name="nzbget-flag-overrides-env",expected_exit_code=1)
+NZBGET_USERNAME=x nzbget-mcparr --url http://nzbget:6789 --username "" --password y
+```
+
+``` shell,verify(script_name="nzbget-flag-overrides-env",stream=stderr)
+Error: mcparr::config::missing_api_key
+
+  × NZBGet: upstream API key is empty
+  help: set NZBGET_USERNAME (or pass --api-key) to a non-blank value
+
+```
+

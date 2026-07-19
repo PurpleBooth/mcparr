@@ -18,6 +18,7 @@ members = [
     "crates/qbittorrent-mcparr",
     "crates/prowlarr-mcparr",
     "crates/overseerr-mcparr",
+    "crates/seerr-mcparr",
     "crates/mylar-mcparr",
     "crates/kapowarr-mcparr",
     "crates/bazarr-mcparr",
