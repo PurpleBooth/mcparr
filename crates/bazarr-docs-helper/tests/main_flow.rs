@@ -100,6 +100,20 @@ fn main_downloads_api_docs_and_cleans_up() {
         "main should have started the container, calls:\n{calls}",
     );
     assert!(
+        calls.contains("api/system/status"),
+        "main should have polled the health endpoint, calls:\n{calls}",
+    );
+    // A hollowed-out `fetch_docs` (Ok(())) would skip the download entirely:
+    // the output file assertion above could only pass if the docs were
+    // fetched from a docs endpoint.
+    assert!(
+        calls.contains("/api/swagger.json")
+            || calls.contains("/api/doc")
+            || calls.contains("/swagger.json")
+            || calls.contains("/api/openapi.json"),
+        "main should have fetched the API docs from a docs endpoint, calls:\n{calls}",
+    );
+    assert!(
         calls.contains("rm --force bazarr-docs-helper"),
         "main should have removed the container, calls:\n{calls}",
     );
