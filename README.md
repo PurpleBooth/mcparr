@@ -99,8 +99,23 @@ Per-tool recipes:
 
 Reference (tables of options, flags, types, and contracts):
 
-- [Tool reference](docs/references/tools.md) — every `MCP` tool, its category,
-  arguments, and response shape, grouped by service family
+- Tool references — the tools each binary exposes, verified against the
+  binary's own `tools/list` response:
+  [bazarr](docs/references/bazarr-mcparr-tools.md),
+  [kapowarr](docs/references/kapowarr-mcparr-tools.md),
+  [lazylibrarian](docs/references/lazylibrarian-mcparr-tools.md),
+  [lidarr](docs/references/lidarr-mcparr-tools.md),
+  [mylar](docs/references/mylar-mcparr-tools.md),
+  [nzbget](docs/references/nzbget-mcparr-tools.md),
+  [overseerr](docs/references/overseerr-mcparr-tools.md),
+  [prowlarr](docs/references/prowlarr-mcparr-tools.md),
+  [qbittorrent](docs/references/qbittorrent-mcparr-tools.md),
+  [radarr](docs/references/radarr-mcparr-tools.md),
+  [readarr](docs/references/readarr-mcparr-tools.md),
+  [sabnzbd](docs/references/sabnzbd-mcparr-tools.md),
+  [seerr](docs/references/seerr-mcparr-tools.md),
+  [sonarr](docs/references/sonarr-mcparr-tools.md),
+  [whisparr](docs/references/whisparr-mcparr-tools.md)
 - Binary references — per-binary usage, flags, and environment variables:
   [bazarr](docs/references/bazarr-mcparr-binary.md),
   [kapowarr](docs/references/kapowarr-mcparr-binary.md),

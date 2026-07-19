@@ -1929,6 +1929,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "mcparr-list-tools"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "mcparr-mock"
 version = "0.1.0"
 dependencies = [

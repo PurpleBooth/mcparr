@@ -8,6 +8,7 @@ members = [
     "crates/mcparr-schema-gen",
     "crates/mcparr-server",
     "crates/mcparr-bin",
+    "crates/mcparr-list-tools",
     "crates/mcparr-tools",
     "crates/mcparr-transport",
     "crates/lidarr-mcparr",
