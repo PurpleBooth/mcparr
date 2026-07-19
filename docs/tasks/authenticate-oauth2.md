@@ -43,10 +43,10 @@ SONARR_OAUTH_SCOPE=media:read
 ## Verify the flags appear in `--help`
 
 ```shell,script(name="oauth-help")
-target/debug/sonarr-mcparr --help | grep -q -- '--oauth-token-url'
-target/debug/sonarr-mcparr --help | grep -q -- '--oauth-client-id'
-target/debug/sonarr-mcparr --help | grep -q -- '--oauth-client-secret'
-target/debug/sonarr-mcparr --help | grep -q -- '--oauth-scope'
+sonarr-mcparr --help | grep -q -- '--oauth-token-url'
+sonarr-mcparr --help | grep -q -- '--oauth-client-id'
+sonarr-mcparr --help | grep -q -- '--oauth-client-secret'
+sonarr-mcparr --help | grep -q -- '--oauth-scope'
 ```
 
 ## How it works

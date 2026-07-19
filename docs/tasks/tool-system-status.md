@@ -16,25 +16,25 @@ cargo build
 
 ```shell,script(name="sonarr-system-status-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** target/debug/sonarr-mcparr \
+    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** sonarr-mcparr \
     | grep -q 'system_status'
 ```
 
 ```shell,script(name="lidarr-system-status-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=*** target/debug/lidarr-mcparr \
+    | LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=*** lidarr-mcparr \
     | grep -q 'system_status'
 ```
 
 ```shell,script(name="radarr-system-status-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | RADARR_URL=http://radarr:7878 RADARR_API_KEY=*** target/debug/radarr-mcparr \
+    | RADARR_URL=http://radarr:7878 RADARR_API_KEY=*** radarr-mcparr \
     | grep -q 'system_status'
 ```
 
 ```shell,script(name="prowlarr-system-status-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | PROWLARR_URL=http://prowlarr:9696 PROWLARR_API_KEY=*** target/debug/prowlarr-mcparr \
+    | PROWLARR_URL=http://prowlarr:9696 PROWLARR_API_KEY=*** prowlarr-mcparr \
     | grep -q 'system_status'
 ```
 
@@ -42,6 +42,6 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 
 ```shell,script(name="sonarr-call-system-status")
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"system_status","arguments":{}}}\n' \
-    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** target/debug/sonarr-mcparr \
+    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** sonarr-mcparr \
     | grep -q '"content"'
 ```

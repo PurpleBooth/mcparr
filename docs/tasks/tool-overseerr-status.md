@@ -16,7 +16,7 @@ cargo build
 
 ```shell,script(name="overseerr-status-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** target/debug/overseerr-mcparr \
+    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** overseerr-mcparr \
     | grep -q 'status'
 ```
 
@@ -24,6 +24,6 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 
 ```shell,script(name="overseerr-call-status")
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"status","arguments":{}}}\n' \
-    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** target/debug/overseerr-mcparr \
+    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** overseerr-mcparr \
     | grep -q '"content"'
 ```

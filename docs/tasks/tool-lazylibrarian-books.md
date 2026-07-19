@@ -16,7 +16,7 @@ cargo build
 
 ```shell,script(name="lazylibrarian-list-books-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=*** target/debug/lazylibrarian-mcparr \
+    | LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=*** lazylibrarian-mcparr \
     | grep -q 'list_books'
 ```
 
@@ -24,6 +24,6 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 
 ```shell,script(name="lazylibrarian-call-list-books")
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_books","arguments":{}}}\n' \
-    | LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=*** target/debug/lazylibrarian-mcparr \
+    | LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=*** lazylibrarian-mcparr \
     | grep -q '"content"'
 ```

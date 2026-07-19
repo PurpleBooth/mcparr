@@ -22,14 +22,14 @@ Add an entry to `~/Library/Application Support/Claude/claude_desktop_config.json
 {
   "mcpServers": {
     "sonarr": {
-      "command": "/path/to/mcparr/target/debug/sonarr-mcparr",
+      "command": "/usr/local/bin/sonarr-mcparr",
       "env": {
         "SONARR_URL": "http://sonarr:8989",
         "SONARR_API_KEY": "your-api-key"
       }
     },
     "radarr": {
-      "command": "/path/to/mcparr/target/debug/radarr-mcparr",
+      "command": "/usr/local/bin/radarr-mcparr",
       "env": {
         "RADARR_URL": "http://radarr:7878",
         "RADARR_API_KEY": "your-api-key"
@@ -49,7 +49,7 @@ Add entries to `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "lidarr": {
-      "command": "/path/to/mcparr/target/debug/lidarr-mcparr",
+      "command": "/usr/local/bin/lidarr-mcparr",
       "env": {
         "LIDARR_URL": "http://lidarr:8686",
         "LIDARR_API_KEY": "your-api-key"
@@ -67,7 +67,7 @@ Add entries to the Cline `MCP` settings (`~/.config/Code/User/globalStorage/saou
 {
   "mcpServers": {
     "qbittorrent": {
-      "command": "/path/to/mcparr/target/debug/qbittorrent-mcparr",
+      "command": "/usr/local/bin/qbittorrent-mcparr",
       "env": {
         "QBITTORRENT_URL": "http://qbittorrent:8080",
         "QBITTORRENT_USERNAME": "admin",
@@ -86,7 +86,7 @@ to stdout.
 
 ```shell,script(name="stdin-initialize")
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1.0"}}}' \
-    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** target/debug/sonarr-mcparr \
+    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** sonarr-mcparr \
     | grep -q '"tools"'
 ```
 
@@ -96,13 +96,13 @@ Given a `tools/list` request on stdin:
 
 ```shell,script(name="sonarr-tools-list")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** target/debug/sonarr-mcparr \
+    | SONARR_URL=http://sonarr:8989 SONARR_API_KEY=*** sonarr-mcparr \
     | grep -q 'list_series'
 ```
 
 ```shell,script(name="sabnzbd-tools-list")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=*** target/debug/sabnzbd-mcparr \
+    | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=*** sabnzbd-mcparr \
     | grep -q 'queue_status'
 ```
 

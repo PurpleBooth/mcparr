@@ -16,20 +16,20 @@ cargo build
 ## `--transport` flag selects the transport
 
 ```shell,script(name="transport-flag")
-target/debug/sonarr-mcparr --help | grep -q -- '--transport'
+sonarr-mcparr --help | grep -q -- '--transport'
 ```
 
 ## `--bind` flag sets the listen address
 
 ```shell,script(name="bind-flag")
-target/debug/sonarr-mcparr --help | grep -q -- '--bind'
+sonarr-mcparr --help | grep -q -- '--bind'
 ```
 
 ## `--tls-cert` and `--tls-key` flags for HTTPS
 
 ```shell,script(name="tls-flags")
-target/debug/sonarr-mcparr --help | grep -q -- '--tls-cert'
-target/debug/sonarr-mcparr --help | grep -q -- '--tls-key'
+sonarr-mcparr --help | grep -q -- '--tls-cert'
+sonarr-mcparr --help | grep -q -- '--tls-key'
 ```
 
 ## `--transport http` starts an HTTP server
