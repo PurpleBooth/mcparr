@@ -193,14 +193,6 @@ impl ToolHandler for ServarrTools {
         tools
     }
 
-    fn category(&self, name: &str) -> ToolCategory {
-        match name {
-            ADD_SERIES | DELETE_SERIES | REFRESH_SERIES | UPDATE_SERIES | SEARCH_SERIES
-            | RENAME_SERIES | BACKUP => ToolCategory::MediaManagement,
-            _ => ToolCategory::Query,
-        }
-    }
-
     fn call(
         &self,
         name: &str,
@@ -289,6 +281,14 @@ impl ToolHandler for ServarrTools {
             }
         }
     }
+
+    fn category(&self, name: &str) -> ToolCategory {
+        match name {
+            ADD_SERIES | DELETE_SERIES | REFRESH_SERIES | UPDATE_SERIES | SEARCH_SERIES
+            | RENAME_SERIES | BACKUP => ToolCategory::MediaManagement,
+            _ => ToolCategory::Query,
+        }
+    }
 }
 
 /// Dispatch tools that take an `ID` argument and perform a media-management
@@ -332,7 +332,7 @@ async fn handle_id_tool(
     }
 }
 
-/// Extract a numeric `ID` from the arguments map, returning an error content
+/// Extract a numeric `ID` from the argument map, returning an error content
 /// vector if the `id` field is missing or not a valid number.
 fn require_id(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
