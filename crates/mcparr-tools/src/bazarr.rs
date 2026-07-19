@@ -408,7 +408,7 @@ async fn delete_movie_subtitle(
 fn parse_action(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
     arg_name: &str,
-) -> Result<(i64, String), Vec<rmcp::model::Content>> {
+) -> Result<(i64, String), Vec<rmcp::model::ContentBlock>> {
     let raw = require_string_arg(args, arg_name)?;
     let parts: Vec<&str> = raw.split(',').collect();
     if parts.len() < 2 {
@@ -453,7 +453,7 @@ async fn movie_action(
 /// number.
 fn require_id(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> Result<i64, Vec<rmcp::model::Content>> {
+) -> Result<i64, Vec<rmcp::model::ContentBlock>> {
     let args = args.ok_or_else(|| err_content("missing required argument: 'seriesid'"))?;
     let value = args
         .get("seriesid")

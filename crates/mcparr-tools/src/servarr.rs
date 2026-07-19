@@ -336,7 +336,7 @@ async fn handle_id_tool(
 /// vector if the `id` field is missing or not a valid number.
 fn require_id(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> Result<i64, Vec<rmcp::model::Content>> {
+) -> Result<i64, Vec<rmcp::model::ContentBlock>> {
     let id_str = require_string_arg(args, "id")?;
     id_str
         .parse::<i64>()

@@ -109,7 +109,7 @@ jobs:
           sudo mv cosign-linux-amd64 /usr/local/bin/cosign
 
       - name: Build a binary
-        run: cargo build --release -p lidarr
+        run: cargo build --release -p lidarr-mcparr
 
       - name: Sign and verify with an ephemeral key
         run: |
@@ -119,12 +119,12 @@ jobs:
           export COSIGN_KEY="$(cat /tmp/cosign-smoke.key)"
           cosign sign-blob \
             --key env://COSIGN_KEY \
-            --bundle target/release/lidarr.bundle \
-            --yes target/release/lidarr
+            --bundle target/release/lidarr-mcparr.bundle \
+            --yes target/release/lidarr-mcparr
           cosign verify-blob \
             --key /tmp/cosign-smoke.pub \
-            --bundle target/release/lidarr.bundle \
-            target/release/lidarr
+            --bundle target/release/lidarr-mcparr.bundle \
+            target/release/lidarr-mcparr
 
   specdown:
     name: Specdown

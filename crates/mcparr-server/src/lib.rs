@@ -20,7 +20,7 @@ pub use dispatch::McpServer;
 
 use mcparr_client::OAuthConfig;
 use miette::Diagnostic;
-use rmcp::model::{Content, Tool};
+use rmcp::model::{ContentBlock, Tool};
 use thiserror::Error;
 
 /// A tool handler that can be configured with an [`OAuthConfig`].
@@ -33,10 +33,10 @@ pub trait OAuthCapable {
     fn with_oauth(self, config: OAuthConfig) -> Self;
 }
 
-/// The output of a [`ToolHandler::call`] invocation: a list of [`Content`]
-/// blocks on success, or a list of [`Content`] blocks describing the error on
+/// The output of a [`ToolHandler::call`] invocation: a list of [`ContentBlock`]
+/// blocks on success, or a list of [`ContentBlock`] blocks describing the error on
 /// failure.
-pub type ToolOutput = Result<Vec<Content>, Vec<Content>>;
+pub type ToolOutput = Result<Vec<ContentBlock>, Vec<ContentBlock>>;
 
 /// The category a tool belongs to, used by [`McpServer`]
 /// for access control.

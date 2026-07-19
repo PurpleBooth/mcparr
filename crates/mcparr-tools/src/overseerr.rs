@@ -240,7 +240,7 @@ impl ToolHandler for OverseerrTools {
 fn require_named_id(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
     key: &str,
-) -> Result<i64, Vec<rmcp::model::Content>> {
+) -> Result<i64, Vec<rmcp::model::ContentBlock>> {
     let args = args.ok_or_else(|| err_content(&format!("missing required argument: '{key}'")))?;
     let value = args
         .get(key)

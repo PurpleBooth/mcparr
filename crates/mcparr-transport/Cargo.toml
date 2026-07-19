@@ -31,7 +31,7 @@ mcparr-mock.workspace = true
 mcparr-server.workspace = true
 mcparr-tools.workspace = true
 rcgen = "0.14.8"
-reqwest = { workspace = true, features = ["rustls-tls", "stream"] }
+reqwest = { workspace = true, features = ["rustls", "stream"] }
 rustls.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["process", "io-util", "time"] }

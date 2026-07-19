@@ -40,9 +40,9 @@ SONARR_JWT_AUDIENCE=mcparr-sonarr
 ## Verify the flags appear in `--help`
 
 ```shell,script(name="jwks-help")
-target/debug/sonarr --help | grep -q -- '--jwks-url'
-target/debug/sonarr --help | grep -q -- '--jwt-issuer'
-target/debug/sonarr --help | grep -q -- '--jwt-audience'
+target/debug/sonarr-mcparr --help | grep -q -- '--jwks-url'
+target/debug/sonarr-mcparr --help | grep -q -- '--jwt-issuer'
+target/debug/sonarr-mcparr --help | grep -q -- '--jwt-audience'
 ```
 
 ## How the client authenticates

@@ -281,7 +281,7 @@ impl ToolHandler for KapowarrTools {
 /// number.
 fn require_id(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
-) -> Result<i64, Vec<rmcp::model::Content>> {
+) -> Result<i64, Vec<rmcp::model::ContentBlock>> {
     require_id_named(args, "id")
 }
 
@@ -292,7 +292,7 @@ fn require_id(
 fn require_id_named(
     args: Option<&serde_json::Map<String, serde_json::Value>>,
     key: &str,
-) -> Result<i64, Vec<rmcp::model::Content>> {
+) -> Result<i64, Vec<rmcp::model::ContentBlock>> {
     let args = args.ok_or_else(|| err_content(&format!("missing required argument: '{key}'")))?;
     let value = args
         .get(key)

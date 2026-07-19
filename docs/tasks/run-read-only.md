@@ -25,7 +25,7 @@ cargo build
 Pass `--mode` on the command line:
 
 ```text,skip()
-target/debug/sonarr --url http://sonarr:8989 --api-key your-key --mode media-management
+target/debug/sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode media-management
 ```
 
 Or set the environment variable:
@@ -37,7 +37,7 @@ SONARR_MODE=media-management
 ## Verify the flag appears in `--help`
 
 ```shell,script(name="mode-flag")
-target/debug/sonarr --help | grep -q -- '--mode'
+target/debug/sonarr-mcparr --help | grep -q -- '--mode'
 ```
 
 ## Read-only mode
@@ -47,7 +47,7 @@ The most restrictive mode. Only query tools are dispatched — the `LLM` can ask
 remove, or change anything.
 
 ```text,skip()
-target/debug/sonarr --url http://sonarr:8989 --api-key your-key --mode read-only
+target/debug/sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode read-only
 ```
 
 ## Media-management mode
@@ -57,7 +57,7 @@ download status, and manage media — but cannot change application settings,
 restart the service, or rotate `API` keys.
 
 ```text,skip()
-target/debug/sonarr --url http://sonarr:8989 --api-key your-key --mode media-management
+target/debug/sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode media-management
 ```
 
 ## Full access mode
@@ -66,7 +66,7 @@ The default. All tools are available, including settings changes. Use this only
 when you trust the `LLM` or are running locally.
 
 ```text,skip()
-target/debug/sonarr --url http://sonarr:8989 --api-key your-key --mode full
+target/debug/sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode full
 ```
 
 ## What happens when a blocked tool is called

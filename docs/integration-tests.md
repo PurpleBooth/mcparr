@@ -28,8 +28,8 @@ This spec defines endpoints for all five test scenarios. Each section of this
 document exercises a different subset of paths defined here.
 
 Note: the `application/xml` content type is deliberately omitted from the
-health endpoint schema. The proxy validates response bodies as JSON; without
-a matching content type entry, it passes non-JSON responses through unchanged.
+health endpoint schema. The proxy rejects responses whose content type is not
+declared for the endpoint, returning `502` instead of passing them through.
 
 ```text,file(path="integration-spec.json")
 {
@@ -504,12 +504,11 @@ curl -s -w '\nHTTP %{http_code}\n' -H 'Accept: application/json' http://127.0.0.
 HTTP 200
 ```
 
-## Scenario 4b: Content negotiation — XML pass-through
+## Scenario 4b: Content negotiation — XML rejection
 
-When the stub returns XML instead of JSON, the proxy passes it through
-unchanged because the spec does not define a schema for `application/xml`
-on this endpoint. The proxy only validates content types that have a schema
-defined in the spec.
+When the stub returns XML instead of JSON, the proxy rejects it because the
+spec does not declare `application/xml` for this endpoint. The proxy returns
+`502` with a validation error instead of passing the response through.
 
 ```shell,background(name="stub-xml",ready_when="port:19307",timeout_secs=15)
 python3 stub-server.py xml 19307
@@ -525,8 +524,8 @@ curl -s -w '\nHTTP %{http_code}\n' http://127.0.0.1:19306/api/v3/health
 ```
 
 ```text,verify(script_name="scenario-4b-xml")
-<health><status>ok</status></health>
-HTTP 200
+{"error":"response content-type `application/xml` is not declared for `GET /api/v3/health`"}
+HTTP 502
 ```
 
 ## Scenario 5: Error response — 404 with correct schema

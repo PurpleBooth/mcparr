@@ -17,7 +17,7 @@ cargo build
 
 ```shell,script(name="overseerr-search-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** target/debug/overseerr \
+    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** target/debug/overseerr-mcparr \
     | grep -q 'search'
 ```
 
@@ -29,6 +29,6 @@ the tool name in the result.
 
 ```shell,script(name="overseerr-call-search")
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search","arguments":{"query":"Dune"}}}\n' \
-    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** target/debug/overseerr \
+    | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=*** target/debug/overseerr-mcparr \
     | grep -q '"content"'
 ```

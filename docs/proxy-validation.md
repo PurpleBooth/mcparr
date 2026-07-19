@@ -107,7 +107,7 @@ curl -s -w '\nHTTP %{http_code}\n' http://127.0.0.1:19200/api/v3/system/status
 ```
 
 ```text,verify(script_name="valid-response-through-proxy")
-{"appName":"Sonarr","version":"4.0.0.0","appData":"/config","isWindows":false}
+{"appName": "Sonarr", "version": "4.0.0.0", "appData": "/config", "isWindows": false}
 HTTP 200
 ```
 

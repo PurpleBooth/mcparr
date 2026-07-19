@@ -13,9 +13,9 @@ use mcparr_tools::{QbittorrentTools, SabnzbdTools, ServarrTools};
 /// The single `API` key accepted by the mock across all three families.
 const API_KEY: &str = "test-api-key";
 
-/// Extract the text payload from a [`Content`] block, panicking with a clear
+/// Extract the text payload from a [`ContentBlock`] block, panicking with a clear
 /// message if the content is not text.
-fn text_of(content: &rmcp::model::Content) -> &str {
+fn text_of(content: &rmcp::model::ContentBlock) -> &str {
     content
         .as_text()
         .expect("expected text content")

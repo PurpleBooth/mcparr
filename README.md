@@ -30,33 +30,33 @@ Each server reads its connection settings from service-prefixed environment
 variables:
 
 ```shell,script(name="run-lidarr")
-LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=*** target/debug/lidarr
+LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=*** target/debug/lidarr-mcparr
 ```
 
 Flags override environment variables, and `--help` lists every option:
 
 ```shell,script(name="help")
-target/debug/lidarr --help
+target/debug/lidarr-mcparr --help
 ```
 
 ## Services
 
 | Binary          | Upstream         | `URL` env var             | `API` key env var             |
 |-----------------|------------------|---------------------------|-------------------------------|
-| `sonarr`        | `TV` manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
-| `radarr`        | Film manager     | `RADARR_URL`              | `RADARR_API_KEY`              |
-| `lidarr`        | Music manager     | `LIDARR_URL`              | `LIDARR_API_KEY`              |
-| `lazylibrarian` | Book manager     | `LAZYLIBRARIAN_URL`       | `LAZYLIBRARIAN_API_KEY`       |
-| `sabnzbd`       | Usenet           | `SABNZBD_URL`             | `SABNZBD_API_KEY`             |
-| `qbittorrent`   | `BitTorrent`     | `QBITTORRENT_URL`         | `QBITTORRENT_USERNAME` / `_PASSWORD` |
-| `prowlarr`      | Indexer          | `PROWLARR_URL`            | `PROWLARR_API_KEY`            |
-| `overseerr`     | Request mgr      | `OVERSEERR_URL`           | `OVERSEERR_API_KEY`           |
-| `readarr`       | eBook mgr        | `READARR_URL`             | `READARR_API_KEY`             |
-| `whisparr`      | Adult content    | `WHISPARR_URL`            | `WHISPARR_API_KEY`            |
-| `bazarr`        | Subtitles        | `BAZARR_URL`              | `BAZARR_API_KEY`              |
-| `mylar`         | Comics manager   | `MYLAR_URL`               | `MYLAR_API_KEY`               |
-| `kapowarr`      | Comics manager   | `KAPOWARR_URL`            | `KAPOWARR_API_KEY`            |
-| `nzbget`         | Usenet          | `NZBGET_URL`              | `NZBGET_API_KEY`              |
+| `sonarr-mcparr`        | `TV` manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
+| `radarr-mcparr`        | Film manager     | `RADARR_URL`              | `RADARR_API_KEY`              |
+| `lidarr-mcparr`        | Music manager     | `LIDARR_URL`              | `LIDARR_API_KEY`              |
+| `lazylibrarian-mcparr` | Book manager     | `LAZYLIBRARIAN_URL`       | `LAZYLIBRARIAN_API_KEY`       |
+| `sabnzbd-mcparr`       | Usenet           | `SABNZBD_URL`             | `SABNZBD_API_KEY`             |
+| `qbittorrent-mcparr`   | `BitTorrent`     | `QBITTORRENT_URL`         | `QBITTORRENT_USERNAME` / `_PASSWORD` |
+| `prowlarr-mcparr`      | Indexer          | `PROWLARR_URL`            | `PROWLARR_API_KEY`            |
+| `overseerr-mcparr`     | Request mgr      | `OVERSEERR_URL`           | `OVERSEERR_API_KEY`           |
+| `readarr-mcparr`       | eBook mgr        | `READARR_URL`             | `READARR_API_KEY`             |
+| `whisparr-mcparr`      | Adult content    | `WHISPARR_URL`            | `WHISPARR_API_KEY`            |
+| `bazarr-mcparr`        | Subtitles        | `BAZARR_URL`              | `BAZARR_API_KEY`              |
+| `mylar-mcparr`         | Comics manager   | `MYLAR_URL`               | `MYLAR_API_KEY`               |
+| `kapowarr-mcparr`      | Comics manager   | `KAPOWARR_URL`            | `KAPOWARR_API_KEY`            |
+| `nzbget-mcparr`         | Usenet          | `NZBGET_URL`              | `NZBGET_API_KEY`              |
 
 ## Documentation
 
@@ -102,8 +102,6 @@ Reference (tables of options, flags, types, and contracts):
   with `miette` diagnostics
 - [Troubleshooting](docs/references/troubleshooting.md) — every error condition,
   its cause, and how to fix it
-- [Alternatives](docs/references/alternatives.md) — other approaches to
-  bridging media services to `MCP`, and why this project chose its design
 
 ## Architecture
 

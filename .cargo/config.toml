@@ -1,0 +1,6 @@
+# reqwest 0.13 gates HTTP/3 behind the `reqwest_unstable` cfg because the
+# h3 / h3-quinn ecosystem is not yet considered stable. We opt in here so
+# every `cargo build`/`test`/`run` in the workspace enables HTTP/3 support
+# on the reqwest client without callers needing to set RUSTFLAGS by hand.
+[build]
+rustflags = ["--cfg", "reqwest_unstable"]

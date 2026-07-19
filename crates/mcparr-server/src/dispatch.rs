@@ -13,7 +13,7 @@ use mcparr_auth::{AuthProvider, Authenticator, Credentials};
 use rmcp::RoleServer;
 use rmcp::handler::server::ServerHandler;
 use rmcp::model::{
-    CallToolRequestMethod, CallToolResult, Content, ErrorData, Implementation,
+    CallToolRequestMethod, CallToolResult, ContentBlock, ErrorData, Implementation,
     InitializeRequestParams, InitializeResult, ListToolsResult, PaginatedRequestParams,
     ProtocolVersion, ServerCapabilities, ServerInfo, Tool, ToolsCapability,
 };
@@ -220,7 +220,7 @@ impl<H: ToolHandler> McpServer<H> {
 
         let category = self.handler.category(name);
         if !self.mode.permits(category) {
-            return Ok(CallToolResult::error(vec![Content::text(format!(
+            return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
                 "server is in {mode:?} mode and tool '{name}' is categorized as {category:?}",
                 mode = self.mode,
             ))]));
@@ -236,9 +236,9 @@ impl<H: ToolHandler> McpServer<H> {
 impl<H: ToolHandler> ServerHandler for McpServer<H> {
     fn get_info(&self) -> ServerInfo {
         let mut info = ServerInfo::default();
-        info.protocol_version = ProtocolVersion::V_2024_11_05;
+        info.protocol_version = ProtocolVersion::V_2025_11_25;
         let mut caps = ServerCapabilities::default();
-        caps.tools = Some(ToolsCapability { list_changed: None });
+        caps.tools = Some(ToolsCapability::default());
         info.capabilities = caps;
         info.server_info = Implementation::new(self.name.clone(), self.version.clone());
         info
@@ -313,7 +313,7 @@ mod tests {
 
     use super::*;
     use crate::{AccessMode, ToolCategory, ToolHandler, ToolOutput};
-    use rmcp::model::{Content, Tool};
+    use rmcp::model::{ContentBlock, Tool};
     use serde_json::{Map, Value, json};
     use std::sync::Arc;
 
@@ -366,9 +366,19 @@ mod tests {
 
         async fn call(&self, _name: &str, _arguments: Option<&Map<String, Value>>) -> ToolOutput {
             if let Some(texts) = &self.success_result {
-                ToolOutput::Ok(texts.iter().map(|t| Content::text(t.clone())).collect())
+                ToolOutput::Ok(
+                    texts
+                        .iter()
+                        .map(|t| ContentBlock::text(t.clone()))
+                        .collect(),
+                )
             } else if let Some(texts) = &self.error_result {
-                ToolOutput::Err(texts.iter().map(|t| Content::text(t.clone())).collect())
+                ToolOutput::Err(
+                    texts
+                        .iter()
+                        .map(|t| ContentBlock::text(t.clone()))
+                        .collect(),
+                )
             } else {
                 ToolOutput::Ok(vec![])
             }
@@ -649,7 +659,7 @@ mod tests {
                 _arguments: Option<&Map<String, Value>>,
             ) -> ToolOutput {
                 self.called.store(true, Ordering::SeqCst);
-                ToolOutput::Ok(vec![Content::text("should not have been called")])
+                ToolOutput::Ok(vec![ContentBlock::text("should not have been called")])
             }
 
             fn category(&self, name: &str) -> ToolCategory {

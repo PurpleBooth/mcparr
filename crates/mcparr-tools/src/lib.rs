@@ -6,7 +6,7 @@
 //! Query tools take no arguments — all configuration (base `URL`, credentials,
 //! `API` keys) is supplied at construction time. Operational tools accept
 //! arguments (e.g. a series title or torrent hash). All tools return
-//! serialised `JSON` as a single [`rmcp::model::Content`] text block.
+//! serialised `JSON` as a single [`rmcp::model::ContentBlock`] text block.
 //!
 //! [`ToolHandler`]: mcparr_server::ToolHandler
 
@@ -85,7 +85,7 @@ impl OAuthCapable for ServarrTools {
 use std::fmt::Display;
 use std::sync::Arc;
 
-use rmcp::model::{Content, Tool, ToolAnnotations};
+use rmcp::model::{ContentBlock, Tool, ToolAnnotations};
 use serde::Serialize;
 use serde_json::{Map, Value};
 /// An empty `JSON` schema describing a tool that accepts no arguments:
@@ -156,25 +156,25 @@ fn arg_tool(name: &str, description: &str, arg_name: &str, arg_desc: &str) -> To
 }
 
 /// Serialise `value` into a single-element [`Vec`] containing a text
-/// [`Content`] block, suitable for returning from
+/// [`ContentBlock`] block, suitable for returning from
 /// [`ToolHandler::call`](mcparr_server::ToolHandler::call) on success.
-fn json_content<T>(value: &T) -> Vec<Content>
+fn json_content<T>(value: &T) -> Vec<ContentBlock>
 where
     T: Serialize,
 {
     let text = serde_json::to_string_pretty(value).unwrap_or_else(|_| "{}".to_string());
-    vec![Content::text(text)]
+    vec![ContentBlock::text(text)]
 }
 
 /// Wrap an error message in a single-element [`Vec`] containing a text
-/// [`Content`] block, suitable for returning from
+/// [`ContentBlock`] block, suitable for returning from
 /// [`ToolHandler::call`](mcparr_server::ToolHandler::call) as a tool-level
 /// error.
-fn err_content<E>(error: &E) -> Vec<Content>
+fn err_content<E>(error: &E) -> Vec<ContentBlock>
 where
     E: Display + ?Sized,
 {
-    vec![Content::text(error.to_string())]
+    vec![ContentBlock::text(error.to_string())]
 }
 
 /// Convert a `Result<Value, ClientError>` into a [`ToolOutput`] by either
@@ -184,7 +184,7 @@ where
 /// pass the raw upstream `JSON` through to the `MCP` client.
 pub(crate) fn json_result(
     result: Result<serde_json::Value, mcparr_client::ClientError>,
-) -> Result<Vec<Content>, Vec<Content>> {
+) -> Result<Vec<ContentBlock>, Vec<ContentBlock>> {
     match result {
         Ok(v) => Ok(json_content(&v)),
         Err(e) => Err(err_content(&e)),
@@ -199,7 +199,7 @@ pub(crate) fn json_result(
 fn require_string_arg(
     arguments: Option<&Map<String, Value>>,
     arg_name: &str,
-) -> Result<String, Vec<Content>> {
+) -> Result<String, Vec<ContentBlock>> {
     let args = arguments
         .ok_or_else(|| err_content(&format!("missing required argument: '{arg_name}'")))?;
     let value = args

@@ -15,7 +15,7 @@ cargo build
 
 ```shell,script(name="sabnzbd-queue-status-tool")
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-    | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=*** target/debug/sabnzbd \
+    | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=*** target/debug/sabnzbd-mcparr \
     | grep -q 'queue_status'
 ```
 
@@ -23,6 +23,6 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 
 ```shell,script(name="sabnzbd-call-queue-status")
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"queue_status","arguments":{}}}\n' \
-    | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=*** target/debug/sabnzbd \
+    | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=*** target/debug/sabnzbd-mcparr \
     | grep -q '"content"'
 ```

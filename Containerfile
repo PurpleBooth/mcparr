@@ -25,22 +25,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN groupadd -r mcparr && useradd -r -g mcparr -s /sbin/nologin mcparr
 
 # Copy all service binaries from builder
-COPY --from=builder /build/target/release/lidarr /usr/local/bin/lidarr
-COPY --from=builder /build/target/release/sonarr /usr/local/bin/sonarr
-COPY --from=builder /build/target/release/radarr /usr/local/bin/radarr
-COPY --from=builder /build/target/release/lazylibrarian /usr/local/bin/lazylibrarian
-COPY --from=builder /build/target/release/sabnzbd /usr/local/bin/sabnzbd
-COPY --from=builder /build/target/release/qbittorrent /usr/local/bin/qbittorrent
-COPY --from=builder /build/target/release/prowlarr /usr/local/bin/prowlarr
-COPY --from=builder /build/target/release/overseerr /usr/local/bin/overseerr
-COPY --from=builder /build/target/release/mylar /usr/local/bin/mylar
-COPY --from=builder /build/target/release/kapowarr /usr/local/bin/kapowarr
-COPY --from=builder /build/target/release/bazarr /usr/local/bin/bazarr
-COPY --from=builder /build/target/release/nzbget /usr/local/bin/nzbget
-COPY --from=builder /build/target/release/readarr /usr/local/bin/readarr
-COPY --from=builder /build/target/release/whisparr /usr/local/bin/whisparr
+COPY --from=builder /build/target/release/lidarr-mcparr /usr/local/bin/lidarr-mcparr
+COPY --from=builder /build/target/release/sonarr-mcparr /usr/local/bin/sonarr-mcparr
+COPY --from=builder /build/target/release/radarr-mcparr /usr/local/bin/radarr-mcparr
+COPY --from=builder /build/target/release/lazylibrarian-mcparr /usr/local/bin/lazylibrarian-mcparr
+COPY --from=builder /build/target/release/sabnzbd-mcparr /usr/local/bin/sabnzbd-mcparr
+COPY --from=builder /build/target/release/qbittorrent-mcparr /usr/local/bin/qbittorrent-mcparr
+COPY --from=builder /build/target/release/prowlarr-mcparr /usr/local/bin/prowlarr-mcparr
+COPY --from=builder /build/target/release/overseerr-mcparr /usr/local/bin/overseerr-mcparr
+COPY --from=builder /build/target/release/mylar-mcparr /usr/local/bin/mylar-mcparr
+COPY --from=builder /build/target/release/kapowarr-mcparr /usr/local/bin/kapowarr-mcparr
+COPY --from=builder /build/target/release/bazarr-mcparr /usr/local/bin/bazarr-mcparr
+COPY --from=builder /build/target/release/nzbget-mcparr /usr/local/bin/nzbget-mcparr
+COPY --from=builder /build/target/release/readarr-mcparr /usr/local/bin/readarr-mcparr
+COPY --from=builder /build/target/release/whisparr-mcparr /usr/local/bin/whisparr-mcparr
 
 USER mcparr
 
 # Default to lidarr as the entrypoint; override per-deployment
-ENTRYPOINT ["lidarr"]
+ENTRYPOINT ["lidarr-mcparr"]

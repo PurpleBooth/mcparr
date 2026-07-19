@@ -1,0 +1,20 @@
+[package]
+name = "radarr-mcparr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Radarr (film manager) MCP server bridging its REST API to tool calls"
+keywords = ["mcp", "model-context-protocol", "radarr", "movies", "media-server"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+mcparr-bin.workspace = true
+mcparr-tools.workspace = true
+miette.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
