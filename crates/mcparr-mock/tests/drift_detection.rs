@@ -1,6 +1,5 @@
 //! Drift-detection tests: the mock server's responses are validated against an
-//! `OpenAPI` specification using `not-another-openapi-proxy`'s
-//! `openapi-validator` crate.
+//! `OpenAPI` specification using the `not-another-openapi-proxy` crate.
 //!
 //! The `DriftChecker` enumerates every operation in the spec, sends a request
 //! to the mock server via an `HTTP` client, and validates the response.
@@ -68,9 +67,9 @@ fn build_body(path: &str, method: HttpMethod) -> Option<(String, Vec<u8>)> {
 /// An adapter that implements `MockClient` by making real `HTTP` requests to
 /// the running mock server using async `reqwest`.
 ///
-/// The `openapi-validator` crate's `MockClient` trait is synchronous, so we
-/// bridge from async using `tokio::task::block_in_place` to drive the async
-/// `reqwest` call from within the Tokio runtime.
+/// The `not-another-openapi-proxy` crate's `MockClient` trait is synchronous,
+/// so we bridge from async using `tokio::task::block_in_place` to drive the
+/// async `reqwest` call from within the Tokio runtime.
 struct AsyncReqwestMockClient {
     base_url: String,
     client: reqwest::Client,
