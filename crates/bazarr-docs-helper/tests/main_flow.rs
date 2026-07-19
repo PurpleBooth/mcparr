@@ -158,3 +158,41 @@ fn main_fails_when_the_container_never_becomes_healthy() {
 
     fs::remove_dir_all(&dir).ok();
 }
+
+/// Health-check polarity: a health endpoint that answers with a non-200
+/// status code must never be treated as healthy.
+///
+/// Kills the `out.trim() == "200"` → `!=` mutant, which inverts the check:
+/// with that mutant a healthy service never becomes ready while a degraded
+/// one (health 500, docs still served) sails through and exits 0.
+#[test]
+fn health_check_requires_an_actual_200_status() {
+    let dir = std::env::temp_dir().join(format!(
+        "bazarr-docs-helper-degraded-{}",
+        std::process::id()
+    ));
+    fs::create_dir_all(&dir).expect("temp dir should be creatable");
+    // Health endpoint reports 500, but the swagger endpoint still works —
+    // only the status comparison decides the outcome.
+    install_fake_docker(&dir, false);
+
+    let output_path = dir.join("bazarr-api.json");
+    let output = run_helper(
+        &dir,
+        &[
+            "--output",
+            output_path.to_str().expect("path should be UTF-8"),
+        ],
+    );
+
+    assert!(
+        !output.status.success(),
+        "a non-200 health status must not be treated as healthy",
+    );
+    assert!(
+        !output_path.exists(),
+        "no docs should be downloaded when the health check fails",
+    );
+
+    fs::remove_dir_all(&dir).ok();
+}
