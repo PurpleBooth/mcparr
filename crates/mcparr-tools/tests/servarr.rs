@@ -6,7 +6,7 @@
 mod common;
 
 use common::{API_KEY, args, assert_tool_output_conforms, call_text, load_spec, load_spec_json};
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use mcparr_server::ToolHandler;
 use mcparr_tools::ServarrTools;
 use not_another_openapi_proxy::HttpMethod;

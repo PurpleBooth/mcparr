@@ -1,6 +1,6 @@
 //! Example binary used by the transport integration tests.
 //!
-//! Starts an `MCP` server backed by `mcparr-mock` over the transport selected
+//! Starts an `MCP` server backed by `mcparr-dev-mock` over the transport selected
 //! by the `MCPARR_TRANSPORT` environment variable (`stdio`, `http`, or `https`).
 //!
 //! Configuration via environment variables:
@@ -11,7 +11,7 @@
 //! - `MCPARR_OAUTH` — if set, attach an ephemeral `JWT` issuer
 
 use mcparr_auth::StaticTokenAuthenticator;
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use mcparr_server::McpServer;
 use mcparr_tools::SabnzbdTools;
 use mcparr_transport::{Transport, TransportConfig, serve};

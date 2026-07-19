@@ -61,13 +61,13 @@ graph TB
     end
 
     subgraph SchemaGen["Build-time"]
-        SG["mcparr-schema-gen"]
+        SG["mcparr-dev-schema-gen"]
         SPECS["OpenAPI 3.0 specs<br/>(upstream)"]
         FIXTURES["JSON Schema fixtures<br/>(tests/schemas/)"]
     end
 
     subgraph Test["Test-time"]
-        MOCK["mcparr-mock<br/>in-process HTTP server"]
+        MOCK["mcparr-dev-mock<br/>in-process HTTP server"]
     end
 
     LLM -->|"JSON-RPC over<br/>stdio / HTTP"| TRANS
@@ -134,8 +134,8 @@ sequenceDiagram
 | **mcparr-client** | Typed async HTTP clients for each API family (Servarr, qBittorrent, SABnzbd, …) | reqwest |
 | **mcparr-tools** | MCP tool definitions wrapping typed clients; implements `ToolHandler` | mcparr-client, mcparr-server |
 | **mcparr-transport** | stdio / HTTP / HTTPS transport; TLS via rustls; optional OAuth2 issuer endpoints | mcparr-auth, rmcp, axum |
-| **mcparr-mock** | In-process mock HTTP server for integration tests | axum |
-| **mcparr-schema-gen** | Build-time tool: downloads upstream OpenAPI specs, extracts JSON Schemas | ureq |
+| **mcparr-dev-mock** | In-process mock HTTP server for integration tests | axum |
+| **mcparr-dev-schema-gen** | Build-time tool: downloads upstream OpenAPI specs, extracts JSON Schemas | ureq |
 | **lidarr, sonarr, …** | Thin binary crates: parse CLI args, wire crates together, call `serve()` | all mcparr-* crates |
 
 ### API families
@@ -184,7 +184,7 @@ process.
 
 ### 3. Contract-validated against upstream specs
 
-The `mcparr-schema-gen` build tool downloads upstream OpenAPI 3.0 specs
+The `mcparr-dev-schema-gen` build tool downloads upstream OpenAPI 3.0 specs
 (currently the Sonarr spec as the canonical Servarr contract), extracts the
 relevant component schemas, resolves all `$ref` references, and writes them as
 JSON Schema fixtures. Integration tests then validate the mock server's JSON

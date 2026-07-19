@@ -231,7 +231,7 @@ mod tests {
 
     #[tokio::test]
     async fn returns_token_endpoint_error_for_bad_status() {
-        let server = mcparr_mock::MockServer::start("unused")
+        let server = mcparr_dev_mock::MockServer::start("unused")
             .await
             .expect("mock server should start");
         let manager = test_manager(&format!("{}/nonexistent-token-endpoint", server.base_url()));

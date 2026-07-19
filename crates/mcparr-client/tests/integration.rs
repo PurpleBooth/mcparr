@@ -6,7 +6,7 @@
 //! our structs agree with the published upstream `API` contracts.
 
 use mcparr_client::{QbittorrentClient, SabnzbdClient, ServarrClient};
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 
 /// The single `API` key accepted by the mock across all three families.
 const API_KEY: &str = "test-api-key";

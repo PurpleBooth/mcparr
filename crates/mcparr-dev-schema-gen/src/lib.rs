@@ -17,7 +17,7 @@ pub enum SchemaGenError {
     /// An `HTTP` fetch or transport failure.
     #[error("failed to fetch {url}: {err}")]
     #[diagnostic(
-        code(mcparr_schema_gen::fetch),
+        code(mcparr_dev_schema_gen::fetch),
         help("check network connectivity and that the URL is reachable")
     )]
     Fetch {
@@ -29,13 +29,13 @@ pub enum SchemaGenError {
 
     /// A `JSON` parse or serialisation failure.
     #[error("JSON error: {0}")]
-    #[diagnostic(code(mcparr_schema_gen::json))]
+    #[diagnostic(code(mcparr_dev_schema_gen::json))]
     Json(String),
 
     /// A filesystem write failure.
     #[error("failed to write {path}: {err}")]
     #[diagnostic(
-        code(mcparr_schema_gen::io),
+        code(mcparr_dev_schema_gen::io),
         help("check that the output directory exists and is writable")
     )]
     Io {
@@ -47,7 +47,7 @@ pub enum SchemaGenError {
 
     /// A named component was missing from the spec.
     #[error("component {component} not found in spec")]
-    #[diagnostic(code(mcparr_schema_gen::missing_component))]
+    #[diagnostic(code(mcparr_dev_schema_gen::missing_component))]
     MissingComponent {
         /// The component name that was not found.
         component: String,
@@ -56,7 +56,7 @@ pub enum SchemaGenError {
     /// A ``$ref`` reference pointed at a path that does not exist in the spec.
     #[error("malformed $ref: segment {segment} not found in reference {reference}")]
     #[diagnostic(
-        code(mcparr_schema_gen::malformed_ref),
+        code(mcparr_dev_schema_gen::malformed_ref),
         help("the upstream OpenAPI spec may have changed; re-download and retry")
     )]
     MalformedRef {

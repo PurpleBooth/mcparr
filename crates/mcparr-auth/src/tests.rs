@@ -115,7 +115,7 @@ mod validate {
     async fn accepts_a_valid_token() {
         let key = generate_test_key();
         let jwks = json!({"keys": [key.jwk.clone()]});
-        let server = mcparr_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
+        let server = mcparr_dev_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
             .await
             .expect("mock server should start");
 
@@ -140,7 +140,7 @@ mod validate {
     async fn rejects_an_expired_token() {
         let key = generate_test_key();
         let jwks = json!({"keys": [key.jwk.clone()]});
-        let server = mcparr_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
+        let server = mcparr_dev_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
             .await
             .expect("mock server should start");
 
@@ -167,7 +167,7 @@ mod validate {
     async fn rejects_a_wrong_issuer() {
         let key = generate_test_key();
         let jwks = json!({"keys": [key.jwk.clone()]});
-        let server = mcparr_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
+        let server = mcparr_dev_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
             .await
             .expect("mock server should start");
 
@@ -199,7 +199,7 @@ mod validate {
     async fn rejects_a_wrong_audience() {
         let key = generate_test_key();
         let jwks = json!({"keys": [key.jwk.clone()]});
-        let server = mcparr_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
+        let server = mcparr_dev_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
             .await
             .expect("mock server should start");
 
@@ -251,7 +251,7 @@ mod validate {
     async fn rejects_a_token_with_unknown_kid() {
         let key = generate_test_key();
         let jwks = json!({"keys": [key.jwk.clone()]});
-        let server = mcparr_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
+        let server = mcparr_dev_mock::MockServer::start_with_jwks(MOCK_API_KEY, &jwks)
             .await
             .expect("mock server should start");
 

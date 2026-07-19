@@ -18,11 +18,11 @@ use serde_json::{Map, Value};
 pub const API_KEY: &str = "test-api-key";
 
 /// Path to the comprehensive `OpenAPI` spec covering all mock endpoints.
-/// It lives in the `mcparr-mock` crate's test schemas and is shared with the
+/// It lives in the `mcparr-dev-mock` crate's test schemas and is shared with the
 /// drift-detection suite.
 const SPEC_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../mcparr-mock/tests/schemas/mcparr-mock-openapi.json"
+    "/../mcparr-dev-mock/tests/schemas/mcparr-mock-openapi.json"
 );
 
 /// Load the comprehensive `OpenAPI` spec covering all mock endpoints.

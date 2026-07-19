@@ -1,14 +1,15 @@
 [package]
-name = "mcparr-schema-gen"
+name = "mcparr-dev-schema-gen"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 rust-version.workspace = true
-description = "JSON schema extraction from OpenAPI 3.0 specs for mcparr MCP servers"
+description = "Dev-only JSON schema extraction from OpenAPI 3.0 specs for mcparr MCP servers"
 keywords = ["mcp", "model-context-protocol", "openapi", "json-schema"]
 categories = ["command-line-utilities", "development-tools"]
+default-run = "mcparr-dev-schema-gen"
 
 [dependencies]
 miette.workspace = true

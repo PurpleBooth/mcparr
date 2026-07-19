@@ -17,7 +17,7 @@ With `LAZYLIBRARIAN_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="lazylibrarian-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | LAZYLIBRARIAN_MODE=read-only LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=x lazylibrarian-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="lazylibrarian-tools-read-only",stream=stdout)
@@ -38,7 +38,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="lazylibrarian-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | LAZYLIBRARIAN_MODE=media-management LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=x lazylibrarian-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="lazylibrarian-tools-media-management",stream=stdout)
@@ -63,7 +63,7 @@ With the default `LAZYLIBRARIAN_MODE=full`, every tool is advertised:
 ``` shell,script(name="lazylibrarian-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | LAZYLIBRARIAN_URL=http://lazylibrarian:5299 LAZYLIBRARIAN_API_KEY=x lazylibrarian-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="lazylibrarian-tools-full",stream=stdout)

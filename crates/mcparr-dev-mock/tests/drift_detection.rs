@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::fs;
 
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use not_another_openapi_proxy::{
     DriftChecker, HttpMethod, MockClient, RequestMessage, ResponseMessage, Specification,
 };

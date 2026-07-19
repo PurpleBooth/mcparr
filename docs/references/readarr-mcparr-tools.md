@@ -17,7 +17,7 @@ With `READARR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="readarr-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | READARR_MODE=read-only READARR_URL=http://readarr:8787 READARR_API_KEY=x readarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="readarr-tools-read-only",stream=stdout)
@@ -54,7 +54,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="readarr-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | READARR_MODE=media-management READARR_URL=http://readarr:8787 READARR_API_KEY=x readarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="readarr-tools-media-management",stream=stdout)
@@ -97,7 +97,7 @@ With the default `READARR_MODE=full`, every tool is advertised:
 ``` shell,script(name="readarr-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | READARR_URL=http://readarr:8787 READARR_API_KEY=x readarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="readarr-tools-full",stream=stdout)

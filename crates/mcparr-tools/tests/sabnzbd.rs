@@ -6,7 +6,7 @@
 mod common;
 
 use common::{API_KEY, args, call_text, compile, load_spec_json, spec_response_schema};
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use mcparr_tools::SabnzbdTools;
 use serde_json::Value;
 

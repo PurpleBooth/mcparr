@@ -3,12 +3,12 @@ resolver = "2"
 members = [
     "crates/mcparr-auth",
     "crates/mcparr-config",
-    "crates/mcparr-mock",
+    "crates/mcparr-dev-mock",
     "crates/mcparr-client",
-    "crates/mcparr-schema-gen",
+    "crates/mcparr-dev-schema-gen",
     "crates/mcparr-server",
     "crates/mcparr-bin",
-    "crates/mcparr-list-tools",
+    "crates/mcparr-dev-list-tools",
     "crates/mcparr-tools",
     "crates/mcparr-transport",
     "crates/lidarr-mcparr",
@@ -61,7 +61,7 @@ mcparr-auth = { path = "crates/mcparr-auth" }
 mcparr-bin = { path = "crates/mcparr-bin" }
 mcparr-config = { path = "crates/mcparr-config" }
 mcparr-client = { path = "crates/mcparr-client" }
-mcparr-mock = { path = "crates/mcparr-mock" }
+mcparr-dev-mock = { path = "crates/mcparr-dev-mock" }
 mcparr-server = { path = "crates/mcparr-server" }
 mcparr-tools = { path = "crates/mcparr-tools" }
 mcparr-transport = { path = "crates/mcparr-transport" }

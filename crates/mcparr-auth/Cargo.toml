@@ -28,7 +28,7 @@ url.workspace = true
 
 [dev-dependencies]
 jsonwebtoken.workspace = true
-mcparr-mock.workspace = true
+mcparr-dev-mock.workspace = true
 serde_json.workspace = true
 
 [lints]

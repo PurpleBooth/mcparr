@@ -261,7 +261,7 @@ configured in your identity provider for this `MCP` server's client.
 ### Schema generation failures
 
 These occur when running `just refresh-schemas` (or `cargo run -p
-mcparr-schema-gen`).
+mcparr-dev-schema-gen`).
 
 #### Fetch failure
 

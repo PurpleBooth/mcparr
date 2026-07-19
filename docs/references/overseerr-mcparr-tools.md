@@ -17,7 +17,7 @@ With `OVERSEERR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="overseerr-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | OVERSEERR_MODE=read-only OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=x overseerr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="overseerr-tools-read-only",stream=stdout)
@@ -44,7 +44,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="overseerr-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | OVERSEERR_MODE=media-management OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=x overseerr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="overseerr-tools-media-management",stream=stdout)
@@ -73,7 +73,7 @@ With the default `OVERSEERR_MODE=full`, every tool is advertised:
 ``` shell,script(name="overseerr-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | OVERSEERR_URL=http://overseerr:5055 OVERSEERR_API_KEY=x overseerr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="overseerr-tools-full",stream=stdout)

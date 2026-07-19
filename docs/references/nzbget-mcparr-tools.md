@@ -17,7 +17,7 @@ With `NZBGET_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="nzbget-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | NZBGET_MODE=read-only NZBGET_URL=http://nzbget:6789 NZBGET_USERNAME=x NZBGET_PASSWORD=y nzbget-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="nzbget-tools-read-only",stream=stdout)
@@ -36,7 +36,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="nzbget-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | NZBGET_MODE=media-management NZBGET_URL=http://nzbget:6789 NZBGET_USERNAME=x NZBGET_PASSWORD=y nzbget-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="nzbget-tools-media-management",stream=stdout)
@@ -61,7 +61,7 @@ With the default `NZBGET_MODE=full`, every tool is advertised:
 ``` shell,script(name="nzbget-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | NZBGET_URL=http://nzbget:6789 NZBGET_USERNAME=x NZBGET_PASSWORD=y nzbget-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="nzbget-tools-full",stream=stdout)

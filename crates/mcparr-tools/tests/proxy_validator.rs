@@ -7,7 +7,7 @@ mod common;
 use std::collections::HashMap;
 
 use common::{API_KEY, load_spec};
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use not_another_openapi_proxy::{HttpMethod, RequestMessage, ResponseMessage, Validator};
 
 #[tokio::test]

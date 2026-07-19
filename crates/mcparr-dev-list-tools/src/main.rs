@@ -51,7 +51,10 @@ fn main() {
             } else {
                 format!(" — required: {}", required.join(", "))
             };
-            let name = tool.get("name").and_then(serde_json::Value::as_str).unwrap_or("");
+            let name = tool
+                .get("name")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("");
             let description = tool
                 .get("description")
                 .and_then(serde_json::Value::as_str)

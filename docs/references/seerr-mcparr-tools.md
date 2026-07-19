@@ -17,7 +17,7 @@ With `SEERR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="seerr-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | SEERR_MODE=read-only SEERR_URL=http://seerr:5055 SEERR_API_KEY=x seerr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="seerr-tools-read-only",stream=stdout)
@@ -44,7 +44,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="seerr-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | SEERR_MODE=media-management SEERR_URL=http://seerr:5055 SEERR_API_KEY=x seerr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="seerr-tools-media-management",stream=stdout)
@@ -73,7 +73,7 @@ With the default `SEERR_MODE=full`, every tool is advertised:
 ``` shell,script(name="seerr-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | SEERR_URL=http://seerr:5055 SEERR_API_KEY=x seerr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="seerr-tools-full",stream=stdout)

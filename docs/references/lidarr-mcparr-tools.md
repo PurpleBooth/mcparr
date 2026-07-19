@@ -17,7 +17,7 @@ With `LIDARR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="lidarr-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | LIDARR_MODE=read-only LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=x lidarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="lidarr-tools-read-only",stream=stdout)
@@ -54,7 +54,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="lidarr-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | LIDARR_MODE=media-management LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=x lidarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="lidarr-tools-media-management",stream=stdout)
@@ -97,7 +97,7 @@ With the default `LIDARR_MODE=full`, every tool is advertised:
 ``` shell,script(name="lidarr-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | LIDARR_URL=http://lidarr:8686 LIDARR_API_KEY=x lidarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="lidarr-tools-full",stream=stdout)

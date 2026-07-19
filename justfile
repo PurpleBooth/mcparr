@@ -27,11 +27,11 @@ specdown:
 # Re-download the upstream OpenAPI specs and regenerate the contract-validation
 # JSON schemas. Run after upgrading a Servarr service to catch contract drift.
 refresh-schemas:
-    cargo run -p mcparr-schema-gen
+    cargo run -p mcparr-dev-schema-gen
 
 # Run mutation testing on the shared library crates to verify test quality.
 mutants:
-    cargo mutants -p mcparr-server -p mcparr-config -p mcparr-schema-gen
+    cargo mutants -p mcparr-server -p mcparr-config -p mcparr-dev-schema-gen
 
 # Run the integration tests: mcparr + not-another-openapi-proxy + stub server.
 # Builds the proxy from source, then runs the specdown integration specs that

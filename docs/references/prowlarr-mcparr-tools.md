@@ -17,7 +17,7 @@ With `PROWLARR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="prowlarr-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | PROWLARR_MODE=read-only PROWLARR_URL=http://prowlarr:9696 PROWLARR_API_KEY=x prowlarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="prowlarr-tools-read-only",stream=stdout)
@@ -54,7 +54,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="prowlarr-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | PROWLARR_MODE=media-management PROWLARR_URL=http://prowlarr:9696 PROWLARR_API_KEY=x prowlarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="prowlarr-tools-media-management",stream=stdout)
@@ -97,7 +97,7 @@ With the default `PROWLARR_MODE=full`, every tool is advertised:
 ``` shell,script(name="prowlarr-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | PROWLARR_URL=http://prowlarr:9696 PROWLARR_API_KEY=x prowlarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="prowlarr-tools-full",stream=stdout)

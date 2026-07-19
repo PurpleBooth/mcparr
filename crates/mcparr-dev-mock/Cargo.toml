@@ -1,12 +1,12 @@
 [package]
-name = "mcparr-mock"
+name = "mcparr-dev-mock"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 rust-version.workspace = true
-description = "In-process mock HTTP servers for mcparr integration tests"
+description = "Dev-only in-process mock HTTP servers for mcparr integration tests (never shipped)"
 keywords = ["mcp", "model-context-protocol", "mock", "test"]
 categories = ["development-tools::testing"]
 

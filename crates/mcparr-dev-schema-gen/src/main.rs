@@ -3,7 +3,7 @@
 //!
 //! Run via `just refresh-schemas`.
 
-use mcparr_schema_gen::{build_schema, fetch_json, write_schema};
+use mcparr_dev_schema_gen::{build_schema, fetch_json, write_schema};
 use miette::Result;
 
 /// Output directory for the generated schema files (relative to the workspace

@@ -6,7 +6,7 @@
 //! returned content. Category tests verify that each tool is classified
 //! correctly for access-mode enforcement.
 
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use mcparr_server::{ToolCategory, ToolHandler};
 use mcparr_tools::{QbittorrentTools, SabnzbdTools, ServarrTools};
 

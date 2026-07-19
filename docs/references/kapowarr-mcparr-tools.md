@@ -17,7 +17,7 @@ With `KAPOWARR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="kapowarr-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | KAPOWARR_MODE=read-only KAPOWARR_URL=http://kapowarr:5656 KAPOWARR_API_KEY=x kapowarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="kapowarr-tools-read-only",stream=stdout)
@@ -46,7 +46,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="kapowarr-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | KAPOWARR_MODE=media-management KAPOWARR_URL=http://kapowarr:5656 KAPOWARR_API_KEY=x kapowarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="kapowarr-tools-media-management",stream=stdout)
@@ -80,7 +80,7 @@ With the default `KAPOWARR_MODE=full`, every tool is advertised:
 ``` shell,script(name="kapowarr-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | KAPOWARR_URL=http://kapowarr:5656 KAPOWARR_API_KEY=x kapowarr-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="kapowarr-tools-full",stream=stdout)

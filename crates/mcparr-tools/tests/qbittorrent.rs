@@ -8,7 +8,7 @@ mod common;
 use common::{
     API_KEY, args, assert_tool_output_conforms, call_text, load_spec_json, spec_response_schema,
 };
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use mcparr_tools::QbittorrentTools;
 use serde_json::{Map, Value};
 

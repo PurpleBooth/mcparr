@@ -15,7 +15,7 @@ use std::fs;
 
 use jsonschema::Validator;
 use mcparr_client::{QbittorrentClient, SabnzbdClient, ServarrClient};
-use mcparr_mock::MockServer;
+use mcparr_dev_mock::MockServer;
 use serde_json::Value;
 
 /// The single `API` key accepted by the mock across all three families.

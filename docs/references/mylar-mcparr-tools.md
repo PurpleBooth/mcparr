@@ -17,7 +17,7 @@ With `MYLAR_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="mylar-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | MYLAR_MODE=read-only MYLAR_URL=http://mylar:8090 MYLAR_API_KEY=x mylar-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="mylar-tools-read-only",stream=stdout)
@@ -38,7 +38,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="mylar-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | MYLAR_MODE=media-management MYLAR_URL=http://mylar:8090 MYLAR_API_KEY=x mylar-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="mylar-tools-media-management",stream=stdout)
@@ -62,7 +62,7 @@ With the default `MYLAR_MODE=full`, every tool is advertised:
 ``` shell,script(name="mylar-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | MYLAR_URL=http://mylar:8090 MYLAR_API_KEY=x mylar-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="mylar-tools-full",stream=stdout)

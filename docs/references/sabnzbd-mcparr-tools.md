@@ -17,7 +17,7 @@ With `SABNZBD_MODE=read-only`, only query tools are advertised:
 ``` shell,script(name="sabnzbd-tools-read-only",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | SABNZBD_MODE=read-only SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=x sabnzbd-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="sabnzbd-tools-read-only",stream=stdout)
@@ -37,7 +37,7 @@ advertised; settings tools are hidden:
 ``` shell,script(name="sabnzbd-tools-media-management",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | SABNZBD_MODE=media-management SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=x sabnzbd-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="sabnzbd-tools-media-management",stream=stdout)
@@ -67,7 +67,7 @@ With the default `SABNZBD_MODE=full`, every tool is advertised:
 ``` shell,script(name="sabnzbd-tools-full",expected_exit_code=0)
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"0.1.0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
     | SABNZBD_URL=http://sabnzbd:8080 SABNZBD_API_KEY=x sabnzbd-mcparr \
-    | mcparr-list-tools
+    | mcparr-dev-list-tools
 ```
 
 ``` shell,verify(script_name="sabnzbd-tools-full",stream=stdout)

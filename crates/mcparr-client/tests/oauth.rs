@@ -1,7 +1,7 @@
 //! Integration tests for the `OAuth2` client-credentials flow.
 //!
 //! These tests spin up the fake `OAuth2` token endpoint (`POST /oauth2/token`)
-//! from `mcparr-mock` and exercise every code path in `TokenManager`:
+//! from `mcparr-dev-mock` and exercise every code path in `TokenManager`:
 //!
 //! - Successful token fetch
 //! - Token caching (second call does not hit the endpoint)
@@ -18,7 +18,7 @@
 use std::sync::Arc;
 
 use mcparr_client::{ClientError, OAuthConfig, ServarrClient, TokenManager};
-use mcparr_mock::{MockServer, OAuthState};
+use mcparr_dev_mock::{MockServer, OAuthState};
 
 /// Default test credentials for the fake `OAuth2` endpoint.
 const CLIENT_ID: &str = "test-client";
