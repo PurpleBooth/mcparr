@@ -266,7 +266,7 @@ mcparr-dev-schema-gen`).
 #### Fetch failure
 
 ```text,skip()
-Error: mcparr_schema_gen::fetch
+Error: mcparr_dev_schema_gen::fetch
 
   × failed to fetch https://raw.githubusercontent.com/.../openapi.json: connection refused
   help: check network connectivity and that the URL is reachable
@@ -278,7 +278,7 @@ host.
 #### Malformed $ref
 
 ```text,skip()
-Error: mcparr_schema_gen::malformed_ref
+Error: mcparr_dev_schema_gen::malformed_ref
 
   × malformed $ref: segment NewType not found in reference #/components/schemas/NewType
   help: the upstream OpenAPI spec may have changed; re-download and retry
