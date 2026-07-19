@@ -22,8 +22,26 @@ const DEFAULT_PORT: &str = "6767";
 /// How long to wait between health-check polls.
 const POLL_INTERVAL: Duration = Duration::from_secs(3);
 
+/// Poll interval between health checks. Overridable via
+/// `BAZARR_DOCS_HELPER_POLL_INTERVAL_MS` so tests stay fast.
+fn poll_interval() -> Duration {
+    std::env::var("BAZARR_DOCS_HELPER_POLL_INTERVAL_MS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .map_or(POLL_INTERVAL, Duration::from_millis)
+}
+
 /// Maximum number of health-check attempts before giving up.
 const MAX_ATTEMPTS: usize = 40;
+
+/// Maximum number of health-check attempts before giving up. Overridable via
+/// `BAZARR_DOCS_HELPER_MAX_ATTEMPTS` so failure-path tests stay fast.
+fn max_attempts() -> usize {
+    std::env::var("BAZARR_DOCS_HELPER_MAX_ATTEMPTS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(MAX_ATTEMPTS)
+}
 
 /// Default output path for the downloaded `API` docs.
 const DEFAULT_OUTPUT: &str = "bazarr-api.json";
@@ -67,7 +85,8 @@ async fn fetch_docs(container_name: &str, port: &str, output: &str) -> miette::R
     let base = format!("http://localhost:{port}");
 
     let mut healthy = false;
-    for attempt in 1..=MAX_ATTEMPTS {
+    let attempts = max_attempts();
+    for attempt in 1..=attempts {
         let status = run_docker([
             "exec",
             container_name,
@@ -89,14 +108,14 @@ async fn fetch_docs(container_name: &str, port: &str, output: &str) -> miette::R
         }
 
         if attempt % 5 == 0 {
-            println!("  …still waiting (attempt {attempt}/{MAX_ATTEMPTS})");
+            println!("  …still waiting (attempt {attempt}/{attempts})");
         }
-        tokio::time::sleep(POLL_INTERVAL).await;
+        tokio::time::sleep(poll_interval()).await;
     }
 
     if !healthy {
         return Err(miette::miette!(
-            "Bazarr did not become healthy within {MAX_ATTEMPTS} attempts"
+            "Bazarr did not become healthy within {attempts} attempts"
         ));
     }
 
