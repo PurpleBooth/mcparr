@@ -5,21 +5,6 @@ in the cluster — `Sonarr`, `Radarr`, `Lidarr`, `LazyLibrarian`, `SABnzbd`,
 `qBittorrent`, `Prowlarr`, `Seerr`, `Overseerr`, `Readarr`, `Whisparr`, `Bazarr`,
 `Mylar`, `Kapowarr`, and `Nzbget`. One codebase, one binary per service.
 
-## Why does this exist?
-
-I wanted an `MCP` server for my `*arr` stack so I could ask an `LLM` about my
-media library, check download queues, and monitor torrent status — all through
-a single conversational interface. I couldn't find one that ticked all the
-boxes: `Rust` (not another `Python` dependency to manage), read-only by
-default, contract-validated against upstream specs, and behind-the-proxy
-authentication support. So I built one.
-
-The existing landscape is mostly `Python`/`FastMCP` servers that focus on
-write operations (adding media, managing torrents). `mcparr` takes the opposite
-stance: it starts read-only, only queries, and blocks mutations unless
-explicitly opted out of. That makes it safe to hand to an `LLM` without
-worrying about it deleting your library.
-
 ## Quick start
 
 ```shell,script(name="build")
@@ -43,12 +28,12 @@ target/debug/lidarr-mcparr --help
 
 | Binary          | Upstream         | `URL` env var             | `API` key env var             |
 |-----------------|------------------|---------------------------|-------------------------------|
-| `sonarr-mcparr`        | `TV` manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
+| `sonarr-mcparr`        | TV manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
 | `radarr-mcparr`        | Film manager     | `RADARR_URL`              | `RADARR_API_KEY`              |
 | `lidarr-mcparr`        | Music manager     | `LIDARR_URL`              | `LIDARR_API_KEY`              |
 | `lazylibrarian-mcparr` | Book manager     | `LAZYLIBRARIAN_URL`       | `LAZYLIBRARIAN_API_KEY`       |
 | `sabnzbd-mcparr`       | Usenet           | `SABNZBD_URL`             | `SABNZBD_API_KEY`             |
-| `qbittorrent-mcparr`   | `BitTorrent`     | `QBITTORRENT_URL`         | `QBITTORRENT_USERNAME` / `_PASSWORD` |
+| `qbittorrent-mcparr`   | BitTorrent     | `QBITTORRENT_URL`         | `QBITTORRENT_USERNAME` / `_PASSWORD` |
 | `prowlarr-mcparr`      | Indexer          | `PROWLARR_URL`            | `PROWLARR_API_KEY`            |
 | `overseerr-mcparr`     | Request mgr      | `OVERSEERR_URL`           | `OVERSEERR_API_KEY`           |
 | `seerr-mcparr`         | Request mgr      | `SEERR_URL`               | `SEERR_API_KEY`               |
