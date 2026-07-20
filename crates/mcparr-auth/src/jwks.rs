@@ -38,6 +38,16 @@ use crate::error::AuthError;
 /// How long to cache the `JWKS` before re-fetching.
 const JWKS_CACHE_TTL: Duration = Duration::from_secs(5 * 60);
 
+/// Returns `true` when the given elapsed `age` means the cache entry is stale
+/// and must be re-fetched.
+///
+/// Extracted from [`JwksClient::check_cache`] so the exact boundary can be
+/// pinned by a unit test.
+#[must_use]
+pub(crate) fn cache_is_stale(age: Duration) -> bool {
+    age > JWKS_CACHE_TTL
+}
+
 /// `CIDR` blocks that a `JWKS` endpoint must **not** resolve into.
 ///
 /// Mirrors the ranges enumerated in the `MCP` Security Best Practices `SSRF`
@@ -111,7 +121,7 @@ impl SsrfConfig {
 }
 
 /// Returns `Ok(())` if `addr` does not fall in any blocked range.
-fn check_ip(addr: IpAddr) -> Result<(), AuthError> {
+pub(crate) fn check_ip(addr: IpAddr) -> Result<(), AuthError> {
     for net in BLOCKED_NETS.iter() {
         if net.contains(&addr) {
             return Err(AuthError::JwksFetch {
@@ -125,7 +135,7 @@ fn check_ip(addr: IpAddr) -> Result<(), AuthError> {
 
 /// Resolve `host` via the system resolver and reject if every address is
 /// blocked. A single allowed address short-circuits success.
-async fn assert_host_safe(host: &str, ssrf: &SsrfConfig) -> Result<(), AuthError> {
+pub(crate) async fn assert_host_safe(host: &str, ssrf: &SsrfConfig) -> Result<(), AuthError> {
     // Allowlisted hostnames bypass the `IP` check entirely. This is the
     // escape hatch for development (`localhost`).
     if ssrf.is_allowed(host) {
@@ -223,7 +233,7 @@ impl JwksClient {
     async fn check_cache(&self, kid: &str) -> Option<jsonwebtoken::jwk::Jwk> {
         let cache = self.cached.read().await;
         let cached = cache.as_ref()?;
-        if cached.fetched_at.elapsed() > JWKS_CACHE_TTL {
+        if cache_is_stale(cached.fetched_at.elapsed()) {
             return None;
         }
         cached
@@ -422,5 +432,69 @@ mod ssrf_tests {
         assert!(ssrf.is_allowed("localhost"));
         assert!(ssrf.is_allowed("Localhost"));
         assert!(!ssrf.is_allowed("remote"));
+    }
+
+    #[test]
+    fn cache_is_stale_treats_age_above_ttl_as_stale() {
+        // Real code: stale iff age > 5*60 = 300s.
+        // `*`->`+` constant mutant: TTL becomes 65s, so 200s is wrongly stale.
+        assert!(
+            super::cache_is_stale(Duration::from_secs(301)),
+            "an age above the TTL must be considered stale"
+        );
+        // Below the mutant threshold (65s) but within the real TTL (300s).
+        assert!(
+            !super::cache_is_stale(Duration::from_secs(200)),
+            "an age below the 5-minute TTL must not be considered stale"
+        );
+    }
+
+    #[test]
+    fn cache_is_stale_treats_age_at_exactly_the_ttl_as_not_stale() {
+        // At the boundary (300s), real code (>) is NOT stale.
+        // `>`->`>=` mutant: 300s IS stale → assertion fails.
+        // `>`->`==` mutant: 300s IS stale → assertion fails.
+        assert!(
+            !super::cache_is_stale(Duration::from_secs(300)),
+            "an age exactly at the TTL must NOT be considered stale (strictly greater)"
+        );
+    }
+
+    #[tokio::test]
+    async fn assert_host_safe_accepts_public_ip_literal() {
+        // A public IP literal must pass the guard (the mutant that replaces
+        // the whole function body with Ok(()) would also pass here, so this
+        // test alone does not kill it — but the blocked-range test below does).
+        let result = assert_host_safe("8.8.8.8", &SsrfConfig::default()).await;
+        assert!(
+            result.is_ok(),
+            "a public IP literal should pass the SSRF guard, got: {result:?}",
+        );
+    }
+
+    #[tokio::test]
+    async fn assert_host_safe_rejects_private_ip_literal_without_allowlist() {
+        // The `replace assert_host_safe -> Ok(())` mutant accepts everything;
+        // this test fails under that mutant because the real code rejects a
+        // private IP literal.
+        let result = assert_host_safe("10.0.0.5", &SsrfConfig::default()).await;
+        assert!(
+            result.is_err(),
+            "a private IP literal must be rejected without an allowlist, got: {result:?}",
+        );
+    }
+
+    #[tokio::test]
+    async fn assert_host_safe_allowlist_bypasses_private_ip_literal() {
+        // The allowlisted-host short-circuit must run before the IP check, so
+        // a private IP on the allowlist passes the guard. Under the
+        // `assert_host_safe -> Ok(())` mutant this also passes, but combined
+        // with the reject test above the two pin both branches.
+        let ssrf = SsrfConfig::new().allow_host("10.0.0.5");
+        let result = assert_host_safe("10.0.0.5", &ssrf).await;
+        assert!(
+            result.is_ok(),
+            "an allowlisted private IP literal should bypass the SSRF guard, got: {result:?}",
+        );
     }
 }

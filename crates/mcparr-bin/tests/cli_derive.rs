@@ -293,6 +293,154 @@ mod optional_fields {
     }
 }
 
+mod env_suffix_mapping {
+    /// Verify every optional field name maps to its expected env-var suffix.
+    /// Each `delete match arm` mutant in `env_suffix()` drops one mapping,
+    /// so these direct tests kill all 15 mutants without env-var side effects.
+    #[test]
+    fn oauth_token_url_maps_to_oauth_token_url_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_token_url"),
+            Some("OAUTH_TOKEN_URL"),
+            "field 'oauth_token_url' should map to the OAUTH_TOKEN_URL suffix",
+        );
+    }
+
+    #[test]
+    fn oauth_client_id_maps_to_oauth_client_id_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_client_id"),
+            Some("OAUTH_CLIENT_ID"),
+            "field 'oauth_client_id' should map to the OAUTH_CLIENT_ID suffix",
+        );
+    }
+
+    #[test]
+    fn oauth_client_secret_maps_to_oauth_client_secret_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_client_secret"),
+            Some("OAUTH_CLIENT_SECRET"),
+            "field 'oauth_client_secret' should map to the OAUTH_CLIENT_SECRET suffix",
+        );
+    }
+
+    #[test]
+    fn oauth_scope_maps_to_oauth_scope_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_scope"),
+            Some("OAUTH_SCOPE"),
+            "field 'oauth_scope' should map to the OAUTH_SCOPE suffix",
+        );
+    }
+
+    #[test]
+    fn jwks_url_maps_to_jwks_url_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("jwks_url"),
+            Some("JWKS_URL"),
+            "field 'jwks_url' should map to the JWKS_URL suffix",
+        );
+    }
+
+    #[test]
+    fn jwt_issuer_maps_to_jwt_issuer_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("jwt_issuer"),
+            Some("JWT_ISSUER"),
+            "field 'jwt_issuer' should map to the JWT_ISSUER suffix",
+        );
+    }
+
+    #[test]
+    fn jwt_audience_maps_to_jwt_audience_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("jwt_audience"),
+            Some("JWT_AUDIENCE"),
+            "field 'jwt_audience' should map to the JWT_AUDIENCE suffix",
+        );
+    }
+
+    #[test]
+    fn bind_maps_to_bind_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("bind"),
+            Some("BIND"),
+            "field 'bind' should map to the BIND suffix",
+        );
+    }
+
+    #[test]
+    fn tls_cert_maps_to_tls_cert_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("tls_cert"),
+            Some("TLS_CERT"),
+            "field 'tls_cert' should map to the TLS_CERT suffix",
+        );
+    }
+
+    #[test]
+    fn tls_key_maps_to_tls_key_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("tls_key"),
+            Some("TLS_KEY"),
+            "field 'tls_key' should map to the TLS_KEY suffix",
+        );
+    }
+
+    #[test]
+    fn mcp_token_header_maps_to_mcp_token_header_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("mcp_token_header"),
+            Some("MCP_TOKEN_HEADER"),
+            "field 'mcp_token_header' should map to the MCP_TOKEN_HEADER suffix",
+        );
+    }
+
+    #[test]
+    fn mcp_token_value_maps_to_mcp_token_value_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("mcp_token_value"),
+            Some("MCP_TOKEN_VALUE"),
+            "field 'mcp_token_value' should map to the MCP_TOKEN_VALUE suffix",
+        );
+    }
+
+    #[test]
+    fn oauth_issuer_maps_to_oauth_issuer_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_issuer"),
+            Some("OAUTH_ISSUER"),
+            "field 'oauth_issuer' should map to the OAUTH_ISSUER suffix",
+        );
+    }
+
+    #[test]
+    fn oauth_issuer_client_id_maps_to_oauth_issuer_client_id_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_issuer_client_id"),
+            Some("OAUTH_ISSUER_CLIENT_ID"),
+            "field 'oauth_issuer_client_id' should map to the OAUTH_ISSUER_CLIENT_ID suffix",
+        );
+    }
+
+    #[test]
+    fn oauth_issuer_client_secret_maps_to_oauth_issuer_client_secret_suffix() {
+        assert_eq!(
+            mcparr_bin::env_suffix("oauth_issuer_client_secret"),
+            Some("OAUTH_ISSUER_CLIENT_SECRET"),
+            "field 'oauth_issuer_client_secret' should map to the OAUTH_ISSUER_CLIENT_SECRET suffix",
+        );
+    }
+
+    #[test]
+    fn unknown_field_returns_none() {
+        assert!(
+            mcparr_bin::env_suffix("nonexistent_field").is_none(),
+            "an unknown field name should return None from env_suffix",
+        );
+    }
+}
+
 mod env_prefix_isolation {
     use super::*;
 

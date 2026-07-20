@@ -190,3 +190,70 @@ fn arg_value(flag: &str, default: &str) -> String {
     }
     default.to_string()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Serialise tests that mutate the process environment so they don't race
+    /// under `cargo test`'s default parallel executor.
+    static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn poll_interval_defaults_to_three_seconds_without_env_var() {
+        let _guard = ENV_LOCK.lock().expect("env lock should be acquireable");
+        unsafe {
+            std::env::remove_var("BAZARR_DOCS_HELPER_POLL_INTERVAL_MS");
+        }
+        assert_eq!(
+            poll_interval(),
+            Duration::from_secs(3),
+            "poll_interval should default to 3 seconds (POLL_INTERVAL) when the env var is unset",
+        );
+    }
+
+    #[test]
+    fn poll_interval_reads_milliseconds_from_env_var() {
+        let _guard = ENV_LOCK.lock().expect("env lock should be acquireable");
+        unsafe {
+            std::env::set_var("BAZARR_DOCS_HELPER_POLL_INTERVAL_MS", "42");
+        }
+        assert_eq!(
+            poll_interval(),
+            Duration::from_millis(42),
+            "poll_interval should parse BAZARR_DOCS_HELPER_POLL_INTERVAL_MS as milliseconds",
+        );
+        unsafe {
+            std::env::remove_var("BAZARR_DOCS_HELPER_POLL_INTERVAL_MS");
+        }
+    }
+
+    #[test]
+    fn max_attempts_defaults_to_forty_without_env_var() {
+        let _guard = ENV_LOCK.lock().expect("env lock should be acquireable");
+        unsafe {
+            std::env::remove_var("BAZARR_DOCS_HELPER_MAX_ATTEMPTS");
+        }
+        assert_eq!(
+            max_attempts(),
+            40,
+            "max_attempts should default to 40 (MAX_ATTEMPTS) when the env var is unset",
+        );
+    }
+
+    #[test]
+    fn max_attempts_reads_override_from_env_var() {
+        let _guard = ENV_LOCK.lock().expect("env lock should be acquireable");
+        unsafe {
+            std::env::set_var("BAZARR_DOCS_HELPER_MAX_ATTEMPTS", "7");
+        }
+        assert_eq!(
+            max_attempts(),
+            7,
+            "max_attempts should parse BAZARR_DOCS_HELPER_MAX_ATTEMPTS as the override value",
+        );
+        unsafe {
+            std::env::remove_var("BAZARR_DOCS_HELPER_MAX_ATTEMPTS");
+        }
+    }
+}

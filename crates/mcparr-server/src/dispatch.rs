@@ -177,6 +177,17 @@ impl<H: ToolHandler> McpServer<H> {
         self.authenticators.len()
     }
 
+    /// Returns `true` when the `initialize` handshake must validate client
+    /// credentials, i.e. at least one authenticator is configured.
+    ///
+    /// This is the testable form of the guard inside [`ServerHandler::initialize`]:
+    /// the trait method cannot be exercised without a live `rmcp` transport, so
+    /// the decision is exposed here for direct unit testing.
+    #[must_use]
+    pub fn requires_auth(&self) -> bool {
+        !self.authenticators.is_empty()
+    }
+
     /// Return the list of tools visible under the server's current
     /// [`AccessMode`].
     ///
@@ -253,7 +264,7 @@ impl<H: ToolHandler> ServerHandler for McpServer<H> {
         let authenticators = self.authenticators.clone();
 
         async move {
-            if !authenticators.is_empty() {
+            if self.requires_auth() {
                 let mut creds = Credentials::empty();
                 // rmcp strips `_meta` from `InitializeRequestParams` during
                 // deserialization and moves it into the request context's
@@ -1020,6 +1031,35 @@ mod tests {
                 mm.authenticator_count(),
                 0,
                 "media-management servers must also start without authenticators",
+            );
+        }
+
+        /// The `initialize` trait method guards credential validation on
+        /// `requires_auth()`. The `delete !` mutant inverts the guard so
+        /// authentication runs only when there are NO authenticators — making
+        /// stdio (zero authenticators) spuriously require credentials and the
+        /// HTTP path (one authenticator) skip them. These two tests pin both
+        /// branches directly on the extracted helper.
+        #[test]
+        fn requires_auth_is_false_without_authenticators() {
+            let handler = MockHandler::success(vec![], vec![]);
+            let server = McpServer::new("test", "0.1.0", handler);
+            assert!(
+                !server.requires_auth(),
+                "a server with no authenticators must not require auth (the stdio path), \
+                 got requires_auth() == true",
+            );
+        }
+
+        #[test]
+        fn requires_auth_is_true_with_an_authenticator() {
+            let handler = MockHandler::success(vec![], vec![]);
+            let server = McpServer::new("test", "0.1.0", handler)
+                .with_authenticator(StaticTokenAuthenticator::new("X-MCP-Token", "secret"));
+            assert!(
+                server.requires_auth(),
+                "a server with a configured authenticator must require auth (the HTTP path), \
+                 got requires_auth() == false",
             );
         }
     }

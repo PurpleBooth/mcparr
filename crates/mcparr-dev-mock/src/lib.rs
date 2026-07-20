@@ -12,9 +12,15 @@
 //! deployment of any of them. This crate is only ever a dev-dependency and
 //! never links into the shipped service binaries.
 
+mod bazarr;
 mod error;
 mod fixtures;
+mod kapowarr;
+mod lazylibrarian;
+mod mylar;
+mod nzbget;
 mod oauth;
+mod overseerr;
 mod qbittorrent;
 mod sabnzbd;
 mod servarr;

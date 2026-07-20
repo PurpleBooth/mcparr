@@ -78,7 +78,17 @@ impl CachedToken {
     /// Returns `true` if the token is still valid (with a 5-second safety
     /// margin to avoid using a token that is about to expire).
     fn is_valid(&self) -> bool {
-        Instant::now() + Duration::from_secs(5) < self.expires_at
+        self.is_valid_at(Instant::now())
+    }
+
+    /// Returns `true` if the token is still valid at `now`, applying the
+    /// 5-second safety margin.
+    ///
+    /// Factored out so tests can pin a fixed `now` and assert the strict
+    /// inequality `now + 5s < expires_at` at the exact boundary, where a
+    /// `<=` mutant would return the wrong answer.
+    fn is_valid_at(&self, now: Instant) -> bool {
+        now + Duration::from_secs(5) < self.expires_at
     }
 }
 
@@ -204,7 +214,85 @@ impl TokenManager {
 
 #[cfg(test)]
 mod tests {
-    use super::{OAuthConfig, TokenManager};
+    use super::{CachedToken, OAuthConfig, TokenManager};
+    use std::time::{Duration, Instant};
+
+    // ------------------------------------------------------------------
+    // CachedToken::is_valid — kills the three timing mutants on the
+    // safety-margin boundary check:
+    //   1. `replace is_valid -> true`
+    //   2. `replace < with <=`
+    //   3. `replace + with -`
+    // ------------------------------------------------------------------
+
+    /// Construct a `CachedToken` expiring at `now + secs`.
+    fn token_expiring_in(secs: u64) -> CachedToken {
+        CachedToken {
+            access_token: "test-token".to_string(),
+            expires_at: Instant::now() + Duration::from_secs(secs),
+        }
+    }
+
+    #[test]
+    fn is_valid_is_true_for_a_token_with_plenty_of_life_left() {
+        // Real code: now + 5 < now + 3600 → true.
+        // `-> true` mutant also returns true here; this pins the happy path so
+        // the next two tests' false-returns are meaningful.
+        let token = token_expiring_in(3600);
+        assert!(
+            token.is_valid(),
+            "a token expiring in an hour must be considered valid",
+        );
+    }
+
+    #[test]
+    fn is_valid_is_false_for_an_already_expired_token() {
+        // Kills `replace is_valid -> true`: real code returns false for an
+        // expired token, the mutant returns true.
+        let token = CachedToken {
+            access_token: "test-token".to_string(),
+            expires_at: Instant::now()
+                .checked_sub(Duration::from_secs(60))
+                .expect("now is well after the 60s-ago instant"),
+        };
+        assert!(
+            !token.is_valid(),
+            "a token that expired a minute ago must be considered invalid",
+        );
+    }
+
+    #[test]
+    fn is_valid_is_false_within_the_five_second_safety_margin() {
+        // Real code: now + 5 < now + 4 → false (within the safety margin).
+        // `replace + with -` mutant: now - 5 < now + 4 → true (wrongly valid).
+        let token = token_expiring_in(4);
+        assert!(
+            !token.is_valid(),
+            "a token expiring in 4s is within the 5s safety margin and must be invalid",
+        );
+    }
+
+    #[test]
+    fn is_valid_is_false_at_exactly_the_safety_margin_boundary() {
+        // Pin a fixed `now` so `expires_at` lands on the exact boundary.
+        // Real code: now + 5 < now + 5 → false (strictly less-than).
+        // `replace < with <=` mutant: now + 5 <= now + 5 → true (wrongly valid).
+        //
+        // Constructing the token from a frozen `now` (rather than calling
+        // `Instant::now()` again inside `is_valid`) is what makes this
+        // deterministic — the earlier `token_expiring_in(5)` variant could
+        // not distinguish `<` from `<=` because a few nanoseconds always
+        // elapsed between the two `Instant::now()` calls.
+        let now = Instant::now();
+        let token = CachedToken {
+            access_token: "test-token".to_string(),
+            expires_at: now + Duration::from_secs(5),
+        };
+        assert!(
+            !token.is_valid_at(now),
+            "a token expiring in exactly 5s is at the boundary and must be invalid (strict <)",
+        );
+    }
 
     /// Construct a token manager pointed at an unreachable endpoint.
     fn test_manager(url: &str) -> TokenManager {

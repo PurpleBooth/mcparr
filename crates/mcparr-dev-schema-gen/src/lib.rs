@@ -376,7 +376,80 @@ mod tests {
                 result.expect_err("a component name that does not exist should return an error");
             assert!(
                 matches!(error, SchemaGenError::MissingComponent { ref component } if component == "Nonexistent"),
-                "expected MissingComponent for an unknown name, got {error:?}",
+                "expected MissingComponent for an unknown name, got: {error:?}",
+            );
+        }
+    }
+
+    /// `fetch_json` against an unreachable endpoint returns a `Fetch` error.
+    /// The `replace fetch_json -> Ok(Default::default())` mutant would return
+    /// `Ok(Value::Null)` instead of an error, failing this assertion.
+    #[test]
+    fn fetch_json_returns_error_for_unreachable_url() {
+        let result = crate::fetch_json("http://127.0.0.1:1/does-not-exist.json");
+        let error = result.expect_err("an unreachable URL should produce a Fetch error, not Ok");
+        assert!(
+            matches!(error, SchemaGenError::Fetch { ref url, .. } if url == "http://127.0.0.1:1/does-not-exist.json"),
+            "expected a Fetch error for the unreachable URL, got: {error:?}",
+        );
+    }
+
+    mod write_schema_tests {
+        use super::SchemaGenError;
+        use crate::write_schema;
+        use serde_json::json;
+        use std::fs;
+
+        /// `write_schema` writes a real, readable file with the correct content.
+        /// The `replace write_schema -> Ok(())` mutant skips writing entirely,
+        /// so the file does not exist after the call.
+        #[test]
+        fn writes_pretty_json_with_trailing_newline_to_disk() {
+            let tmp =
+                std::env::temp_dir().join(format!("schema-gen-write-test-{}", std::process::id()));
+            fs::create_dir_all(&tmp).expect("temp dir should be creatable");
+
+            let schema = json!({ "type": "object", "title": "Test" });
+            write_schema(
+                tmp.to_str().expect("path should be UTF-8"),
+                "test-schema.json",
+                &schema,
+            )
+            .expect("write_schema should succeed for a valid path");
+
+            let path = tmp.join("test-schema.json");
+            let content =
+                fs::read_to_string(&path).expect("the schema file should exist after writing");
+
+            assert!(
+                content.ends_with('\n'),
+                "the written file should end with a trailing newline, got: {content:?}",
+            );
+            let roundtrip: serde_json::Value =
+                serde_json::from_str(&content).expect("the written file should be valid JSON");
+            assert_eq!(
+                roundtrip["type"], "object",
+                "the written schema should round-trip the type field",
+            );
+            assert_eq!(
+                roundtrip["title"], "Test",
+                "the written schema should round-trip the title field",
+            );
+
+            fs::remove_dir_all(&tmp).ok();
+        }
+
+        /// `write_schema` to a nonexistent directory returns an `Io` error.
+        #[test]
+        fn returns_io_error_for_nonexistent_directory() {
+            let result = write_schema("/nonexistent-dir-xyz-123", "test.json", &json!({}));
+            assert!(
+                result.is_err(),
+                "writing to a nonexistent directory should be an error",
+            );
+            assert!(
+                matches!(result.unwrap_err(), SchemaGenError::Io { .. }),
+                "the error should be the Io variant",
             );
         }
     }

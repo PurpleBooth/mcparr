@@ -200,3 +200,75 @@ impl ToolHandler for LazyLibrarianTools {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mcparr_server::ToolHandler;
+
+    // ---- ToolHandler::tools ----
+
+    #[test]
+    fn tools_returns_exactly_twelve_definitions() {
+        let handler = LazyLibrarianTools::new("http://127.0.0.1:1", "key");
+        let all = handler.tools();
+        assert_eq!(
+            all.len(),
+            12,
+            "tools() should return 12 tool definitions, got: {}",
+            all.len(),
+        );
+    }
+
+    #[test]
+    fn tools_advertises_the_expected_names() {
+        let handler = LazyLibrarianTools::new("http://127.0.0.1:1", "key");
+        let tools = handler.tools();
+        let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+        for expected in [
+            LIST_AUTHORS,
+            LIST_BOOKS,
+            VERSION,
+            SEARCH,
+            ADD_AUTHOR,
+            RESTART,
+        ] {
+            assert!(
+                names.contains(&expected),
+                "tools() should include '{expected}', got: {names:?}",
+            );
+        }
+    }
+
+    // ---- ToolHandler::category ----
+
+    #[test]
+    fn category_classifies_every_management_tool_as_media_management() {
+        let handler = LazyLibrarianTools::new("http://127.0.0.1:1", "key");
+        for name in [
+            ADD_AUTHOR,
+            QUEUE_BOOK,
+            SEARCH_WANTED,
+            REFRESH_AUTHOR,
+            RESTART,
+        ] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::MediaManagement,
+                "'{name}' should be MediaManagement category",
+            );
+        }
+    }
+
+    #[test]
+    fn category_defaults_to_query_for_read_only_tools() {
+        let handler = LazyLibrarianTools::new("http://127.0.0.1:1", "key");
+        for name in [LIST_AUTHORS, LIST_BOOKS, VERSION, STATS, SEARCH] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::Query,
+                "'{name}' should be Query category",
+            );
+        }
+    }
+}

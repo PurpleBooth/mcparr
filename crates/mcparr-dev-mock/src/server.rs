@@ -13,7 +13,13 @@ use miette::Result;
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
+use crate::bazarr;
 use crate::error::MockServerError;
+use crate::kapowarr;
+use crate::lazylibrarian;
+use crate::mylar;
+use crate::nzbget;
+use crate::overseerr;
 use crate::qbittorrent;
 use crate::sabnzbd;
 use crate::servarr;
@@ -139,10 +145,16 @@ impl Drop for MockServer {
     }
 }
 
-/// Assemble the top-level router combining all three `API` families.
+/// Assemble the top-level router combining all `API` families.
 fn router(state: SharedState) -> axum::Router {
     axum::Router::new()
         .merge(servarr::router())
+        .merge(bazarr::router())
+        .merge(kapowarr::router())
+        .merge(lazylibrarian::router())
+        .merge(mylar::router())
+        .merge(nzbget::router())
+        .merge(overseerr::router())
         .merge(qbittorrent::router())
         .merge(sabnzbd::router())
         .with_state(state)
@@ -152,6 +164,12 @@ fn router(state: SharedState) -> axum::Router {
 fn router_with_jwks(state: SharedState, jwks: Arc<serde_json::Value>) -> axum::Router {
     axum::Router::new()
         .merge(servarr::router())
+        .merge(bazarr::router())
+        .merge(kapowarr::router())
+        .merge(lazylibrarian::router())
+        .merge(mylar::router())
+        .merge(nzbget::router())
+        .merge(overseerr::router())
         .merge(qbittorrent::router())
         .merge(sabnzbd::router())
         .route(

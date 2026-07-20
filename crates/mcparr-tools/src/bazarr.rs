@@ -474,3 +474,382 @@ fn require_id(
 fn parse_bool(value: &str) -> bool {
     value.eq_ignore_ascii_case("true")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mcparr_server::ToolHandler;
+    use rmcp::model::ContentBlock;
+    use serde_json::{Map, json};
+
+    /// Build a `JSON` arguments map with a single string-valued entry.
+    #[must_use]
+    fn str_args(key: &str, value: &str) -> Map<String, serde_json::Value> {
+        let mut map = Map::new();
+        map.insert(key.to_string(), json!(value));
+        map
+    }
+
+    /// Return the text of the first content block in an error vector.
+    fn err_text(blocks: &[ContentBlock]) -> &str {
+        blocks
+            .first()
+            .expect("an error should carry at least one content block")
+            .as_text()
+            .expect("error content should be a text block")
+            .text
+            .as_str()
+    }
+
+    /// A [`BazarrClient`] pointed at a closed port, used to exercise argument
+    /// parsing without a mock server. `HTTP` calls fail immediately with a
+    /// connection-refused error.
+    #[must_use]
+    fn dead_client() -> BazarrClient {
+        BazarrClient::new("http://127.0.0.1:1", "test-key")
+    }
+
+    // ---- BazarrTools::query_tools ----
+
+    #[test]
+    fn query_tools_returns_exactly_seventeen_definitions() {
+        let tools = BazarrTools::query_tools();
+        assert_eq!(
+            tools.len(),
+            17,
+            "query_tools should return 17 tool definitions, got: {}",
+            tools.len(),
+        );
+    }
+
+    #[test]
+    fn query_tools_advertises_the_expected_names() {
+        let tools = BazarrTools::query_tools();
+        let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+        for expected in [
+            LIST_EPISODES,
+            LIST_MOVIES,
+            LIST_SERIES,
+            SYSTEM_STATUS,
+            SEARCH,
+        ] {
+            assert!(
+                names.contains(&expected),
+                "query_tools should include '{expected}', got: {names:?}",
+            );
+        }
+    }
+
+    // ---- BazarrTools::management_tools ----
+
+    #[test]
+    fn management_tools_returns_exactly_seven_definitions() {
+        let tools = BazarrTools::management_tools();
+        assert_eq!(
+            tools.len(),
+            7,
+            "management_tools should return 7 tool definitions, got: {}",
+            tools.len(),
+        );
+    }
+
+    #[test]
+    fn management_tools_advertises_the_expected_names() {
+        let tools = BazarrTools::management_tools();
+        let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+        for expected in [
+            DOWNLOAD_EPISODE_SUBTITLE,
+            DELETE_MOVIE_SUBTITLE,
+            SERIES_ACTION,
+            RESET_PROVIDERS,
+        ] {
+            assert!(
+                names.contains(&expected),
+                "management_tools should include '{expected}', got: {names:?}",
+            );
+        }
+    }
+
+    // ---- ToolHandler::tools ----
+
+    #[test]
+    fn tools_returns_the_combined_query_and_management_set() {
+        let handler = BazarrTools::new("http://127.0.0.1:1", "key");
+        let all = handler.tools();
+        assert_eq!(
+            all.len(),
+            24,
+            "tools() should return 24 total tools (17 query + 7 management), got: {}",
+            all.len(),
+        );
+        let names: Vec<&str> = all.iter().map(|t| t.name.as_ref()).collect();
+        assert!(
+            names.contains(&LIST_SERIES),
+            "tools() should include 'list_series', got: {names:?}",
+        );
+        assert!(
+            names.contains(&MOVIE_ACTION),
+            "tools() should include 'movie_action', got: {names:?}",
+        );
+    }
+
+    // ---- ToolHandler::category ----
+
+    #[test]
+    fn category_classifies_every_management_tool_as_media_management() {
+        let handler = BazarrTools::new("http://127.0.0.1:1", "key");
+        for name in [
+            DOWNLOAD_EPISODE_SUBTITLE,
+            DOWNLOAD_MOVIE_SUBTITLE,
+            DELETE_EPISODE_SUBTITLE,
+            DELETE_MOVIE_SUBTITLE,
+            SERIES_ACTION,
+            MOVIE_ACTION,
+            RESET_PROVIDERS,
+        ] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::MediaManagement,
+                "'{name}' should be MediaManagement category",
+            );
+        }
+    }
+
+    #[test]
+    fn category_defaults_to_query_for_read_only_tools() {
+        let handler = BazarrTools::new("http://127.0.0.1:1", "key");
+        for name in [LIST_MOVIES, SYSTEM_STATUS, SEARCH, SYSTEM_RELEASES] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::Query,
+                "'{name}' should be Query category",
+            );
+        }
+    }
+
+    // ---- require_id ----
+
+    #[test]
+    fn require_id_returns_the_actual_value_from_a_json_number() {
+        let mut args = Map::new();
+        args.insert("seriesid".to_string(), json!(42));
+        let id = require_id(Some(&args)).expect("a JSON number should parse");
+        assert_eq!(
+            id, 42,
+            "require_id should return the actual ID (42), not a constant, got: {id}",
+        );
+    }
+
+    #[test]
+    fn require_id_returns_the_actual_value_from_a_numeric_string() {
+        let args = str_args("seriesid", "99");
+        let id = require_id(Some(&args)).expect("a numeric string should parse");
+        assert_eq!(
+            id, 99,
+            "require_id should return the actual ID (99), not a constant, got: {id}",
+        );
+    }
+
+    #[test]
+    fn require_id_returns_error_when_args_is_none() {
+        let result = require_id(None);
+        assert!(result.is_err(), "None arguments should produce an error");
+    }
+
+    #[test]
+    fn require_id_returns_error_when_seriesid_key_is_missing() {
+        let args = Map::new();
+        let result = require_id(Some(&args));
+        assert!(
+            result.is_err(),
+            "a missing 'seriesid' key should produce an error",
+        );
+    }
+
+    #[test]
+    fn require_id_returns_error_for_a_non_numeric_string() {
+        let args = str_args("seriesid", "not-a-number");
+        let result = require_id(Some(&args));
+        assert!(
+            result.is_err(),
+            "a non-numeric seriesid should produce an error",
+        );
+    }
+
+    // ---- parse_bool ----
+
+    #[test]
+    fn parse_bool_recognises_lowercase_true() {
+        assert!(
+            parse_bool("true"),
+            "parse_bool(\"true\") should return true"
+        );
+    }
+
+    #[test]
+    fn parse_bool_recognises_uppercase_true_case_insensitively() {
+        assert!(
+            parse_bool("TRUE"),
+            "parse_bool(\"TRUE\") should return true (case-insensitive)",
+        );
+    }
+
+    #[test]
+    fn parse_bool_returns_false_for_non_true_strings() {
+        assert!(
+            !parse_bool("false"),
+            "parse_bool(\"false\") should return false",
+        );
+        assert!(!parse_bool(""), "parse_bool(\"\") should return false");
+    }
+
+    // ---- parse_action ----
+
+    #[test]
+    fn parse_action_returns_the_actual_id_and_action_from_valid_input() {
+        let args = str_args("seriesid", "42,search-missing");
+        let (id, action) = parse_action(Some(&args), "seriesid").expect("valid input should parse");
+        assert_eq!(
+            id, 42,
+            "parse_action should return the actual ID (42), not a constant, got: {id}",
+        );
+        assert_eq!(
+            action, "search-missing",
+            "parse_action should return the actual action string, got: {action}",
+        );
+    }
+
+    #[test]
+    fn parse_action_returns_error_when_only_one_part_is_given() {
+        let args = str_args("seriesid", "42");
+        let result = parse_action(Some(&args), "seriesid");
+        let err = result.expect_err("a single part should be too few");
+        assert!(
+            err_text(&err).contains("expected:"),
+            "the error should mention the expected format, got: {}",
+            err_text(&err),
+        );
+    }
+
+    #[test]
+    fn parse_action_returns_error_when_args_is_none() {
+        let result = parse_action(None, "seriesid");
+        assert!(result.is_err(), "None arguments should produce an error");
+    }
+
+    // ---- download_episode_subtitle arg-count boundary (< 3) ----
+
+    #[tokio::test]
+    async fn download_episode_subtitle_with_two_parts_returns_arg_count_error() {
+        let client = dead_client();
+        let args = str_args("seriesid", "42,100");
+        let result = download_episode_subtitle(&client, Some(&args)).await;
+        let err = result.expect_err("two parts should be too few");
+        assert!(
+            err_text(&err).contains("expected:"),
+            "the error should mention the expected format, got: {}",
+            err_text(&err),
+        );
+    }
+
+    #[tokio::test]
+    async fn download_episode_subtitle_with_three_parts_passes_the_arg_count_check() {
+        let client = dead_client();
+        let args = str_args("seriesid", "42,100,en");
+        let result = download_episode_subtitle(&client, Some(&args)).await;
+        if let Err(blocks) = &result {
+            assert!(
+                !err_text(blocks).contains("expected:"),
+                "three parts should pass the arg-count check, got: {}",
+                err_text(blocks),
+            );
+        }
+    }
+
+    // ---- download_movie_subtitle arg-count boundary (< 2) ----
+
+    #[tokio::test]
+    async fn download_movie_subtitle_with_one_part_returns_arg_count_error() {
+        let client = dead_client();
+        let args = str_args("radarrid", "10");
+        let result = download_movie_subtitle(&client, Some(&args)).await;
+        let err = result.expect_err("one part should be too few");
+        assert!(
+            err_text(&err).contains("expected:"),
+            "the error should mention the expected format, got: {}",
+            err_text(&err),
+        );
+    }
+
+    #[tokio::test]
+    async fn download_movie_subtitle_with_two_parts_passes_the_arg_count_check() {
+        let client = dead_client();
+        let args = str_args("radarrid", "10,en");
+        let result = download_movie_subtitle(&client, Some(&args)).await;
+        if let Err(blocks) = &result {
+            assert!(
+                !err_text(blocks).contains("expected:"),
+                "two parts should pass the arg-count check, got: {}",
+                err_text(blocks),
+            );
+        }
+    }
+
+    // ---- delete_episode_subtitle arg-count boundary (< 6) ----
+
+    #[tokio::test]
+    async fn delete_episode_subtitle_with_five_parts_returns_arg_count_error() {
+        let client = dead_client();
+        let args = str_args("seriesid", "42,100,en,true,false");
+        let result = delete_episode_subtitle(&client, Some(&args)).await;
+        let err = result.expect_err("five parts should be too few");
+        assert!(
+            err_text(&err).contains("expected:"),
+            "the error should mention the expected format, got: {}",
+            err_text(&err),
+        );
+    }
+
+    #[tokio::test]
+    async fn delete_episode_subtitle_with_six_parts_passes_the_arg_count_check() {
+        let client = dead_client();
+        let args = str_args("seriesid", "42,100,en,true,false,/subs/ep.srt");
+        let result = delete_episode_subtitle(&client, Some(&args)).await;
+        if let Err(blocks) = &result {
+            assert!(
+                !err_text(blocks).contains("expected:"),
+                "six parts should pass the arg-count check, got: {}",
+                err_text(blocks),
+            );
+        }
+    }
+
+    // ---- delete_movie_subtitle arg-count boundary (< 5) ----
+
+    #[tokio::test]
+    async fn delete_movie_subtitle_with_four_parts_returns_arg_count_error() {
+        let client = dead_client();
+        let args = str_args("radarrid", "10,en,true,false");
+        let result = delete_movie_subtitle(&client, Some(&args)).await;
+        let err = result.expect_err("four parts should be too few");
+        assert!(
+            err_text(&err).contains("expected:"),
+            "the error should mention the expected format, got: {}",
+            err_text(&err),
+        );
+    }
+
+    #[tokio::test]
+    async fn delete_movie_subtitle_with_five_parts_passes_the_arg_count_check() {
+        let client = dead_client();
+        let args = str_args("radarrid", "10,en,true,false,/subs/movie.srt");
+        let result = delete_movie_subtitle(&client, Some(&args)).await;
+        if let Err(blocks) = &result {
+            assert!(
+                !err_text(blocks).contains("expected:"),
+                "five parts should pass the arg-count check, got: {}",
+                err_text(blocks),
+            );
+        }
+    }
+}

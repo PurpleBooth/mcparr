@@ -338,6 +338,29 @@ mod tests {
         )
     }
 
+    /// Extract the `error` and `error_description` fields together from an
+    /// `OAuth2` error response body. The response body is consumed, so both
+    /// fields are read in a single pass.
+    async fn error_fields(resp: axum::response::Response) -> (String, String) {
+        let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+            .await
+            .expect("body should be collectable");
+        let v: serde_json::Value =
+            serde_json::from_slice(&bytes).expect("body should be valid JSON");
+        let error = v.get("error").and_then(|e| e.as_str()).map_or_else(
+            || panic!("response missing 'error' field: {v}"),
+            String::from,
+        );
+        let description = v
+            .get("error_description")
+            .and_then(|e| e.as_str())
+            .map_or_else(
+                || panic!("response missing 'error_description' field: {v}"),
+                String::from,
+            );
+        (error, description)
+    }
+
     fn test_issuer() -> mcparr_auth::TokenIssuer {
         mcparr_auth::TokenIssuer::new("https://mcp.example.com", "mcparr")
             .expect("issuer construction should succeed")
@@ -415,10 +438,18 @@ mod tests {
             axum::http::StatusCode::UNAUTHORIZED,
             "empty client_id should return 401",
         );
+        let (error, desc) = error_fields(resp).await;
         assert_eq!(
-            error_field(resp).await,
-            "invalid_client",
+            error, "invalid_client",
             "empty client_id should produce invalid_client error",
+        );
+        // The `||`->`&&` mutant on this guard passes when only client_id is
+        // empty, falling through to the mismatch guard whose description says
+        // "incorrect". Pin the "required" wording so the mutant is caught.
+        assert!(
+            desc.contains("required") && !desc.contains("incorrect"),
+            "empty client_id should hit the missing-credentials guard (description mentions \
+             'required'), not the mismatch guard; got: {desc}",
         );
     }
 
@@ -432,10 +463,30 @@ mod tests {
             axum::http::StatusCode::UNAUTHORIZED,
             "empty client_secret should return 401",
         );
+        let (error, desc) = error_fields(resp).await;
         assert_eq!(
-            error_field(resp).await,
-            "invalid_client",
+            error, "invalid_client",
             "empty client_secret should produce invalid_client error",
+        );
+        // Same as above: pin the "required" wording to catch the `||`->`&&` mutant.
+        assert!(
+            desc.contains("required") && !desc.contains("incorrect"),
+            "empty client_secret should hit the missing-credentials guard (description mentions \
+             'required'), not the mismatch guard; got: {desc}",
+        );
+    }
+
+    #[tokio::test]
+    async fn both_credentials_empty_returns_401_invalid_client() {
+        // With BOTH empty, both `||` and `&&` reject — this pins the guard
+        // exists at all (and the description is "required").
+        let issuer = test_issuer();
+        let form = token_form("client_credentials", "", "");
+        let resp = handle_oauth_token(&form, &issuer);
+        let (_error, desc) = error_fields(resp).await;
+        assert_eq!(
+            desc, "client_id and client_secret are required",
+            "both-empty should hit the missing-credentials guard with the exact description",
         );
     }
 

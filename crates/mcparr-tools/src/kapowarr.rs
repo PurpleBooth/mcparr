@@ -307,3 +307,154 @@ fn require_id_named(
     }
     Err(err_content(&format!("argument '{key}' must be a number")))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mcparr_server::ToolHandler;
+    use serde_json::{Map, json};
+
+    /// Build a `JSON` arguments map with a single entry.
+    #[must_use]
+    fn single_arg(key: &str, value: serde_json::Value) -> Map<String, serde_json::Value> {
+        let mut map = Map::new();
+        map.insert(key.to_string(), value);
+        map
+    }
+
+    // ---- ToolHandler::tools ----
+
+    #[test]
+    fn tools_returns_exactly_twenty_one_definitions() {
+        let handler = KapowarrTools::new("http://127.0.0.1:1", "key");
+        let all = handler.tools();
+        assert_eq!(
+            all.len(),
+            21,
+            "tools() should return 21 tool definitions, got: {}",
+            all.len(),
+        );
+    }
+
+    #[test]
+    fn tools_advertises_the_expected_names() {
+        let handler = KapowarrTools::new("http://127.0.0.1:1", "key");
+        let tools = handler.tools();
+        let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+        for expected in [
+            LIST_VOLUMES,
+            GET_VOLUME,
+            SEARCH_CV,
+            ADD_VOLUME,
+            DELETE_VOLUME,
+            REGENERATE_API_KEY,
+            BLOCKLIST,
+        ] {
+            assert!(
+                names.contains(&expected),
+                "tools() should include '{expected}', got: {names:?}",
+            );
+        }
+    }
+
+    // ---- ToolHandler::category ----
+
+    #[test]
+    fn category_classifies_every_management_tool_as_media_management() {
+        let handler = KapowarrTools::new("http://127.0.0.1:1", "key");
+        for name in [
+            ADD_VOLUME,
+            DELETE_VOLUME,
+            REFRESH_VOLUME,
+            SEARCH_VOLUME,
+            REGENERATE_API_KEY,
+            CHECK_AUTH,
+        ] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::MediaManagement,
+                "'{name}' should be MediaManagement category",
+            );
+        }
+    }
+
+    #[test]
+    fn category_defaults_to_query_for_read_only_tools() {
+        let handler = KapowarrTools::new("http://127.0.0.1:1", "key");
+        for name in [LIST_VOLUMES, GET_VOLUME, ABOUT, BLOCKLIST] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::Query,
+                "'{name}' should be Query category",
+            );
+        }
+    }
+
+    // ---- require_id ----
+
+    #[test]
+    fn require_id_returns_the_actual_value_from_a_json_number() {
+        let args = single_arg("id", json!(42));
+        let id = require_id(Some(&args)).expect("a JSON number should parse");
+        assert_eq!(
+            id, 42,
+            "require_id should return the actual ID (42), not a constant, got: {id}",
+        );
+    }
+
+    #[test]
+    fn require_id_returns_the_actual_value_from_a_numeric_string() {
+        let args = single_arg("id", json!("99"));
+        let id = require_id(Some(&args)).expect("a numeric string should parse");
+        assert_eq!(
+            id, 99,
+            "require_id should return the actual ID (99), not a constant, got: {id}",
+        );
+    }
+
+    #[test]
+    fn require_id_returns_error_when_args_is_none() {
+        let result = require_id(None);
+        assert!(result.is_err(), "None arguments should produce an error");
+    }
+
+    // ---- require_id_named ----
+
+    #[test]
+    fn require_id_named_returns_the_actual_value_from_a_json_number() {
+        let args = single_arg("comicvine_id", json!(42));
+        let id = require_id_named(Some(&args), "comicvine_id").expect("a JSON number should parse");
+        assert_eq!(
+            id, 42,
+            "require_id_named should return the actual ID (42), not a constant, got: {id}",
+        );
+    }
+
+    #[test]
+    fn require_id_named_returns_the_actual_value_from_a_numeric_string() {
+        let args = single_arg("root_folder_id", json!("7"));
+        let id =
+            require_id_named(Some(&args), "root_folder_id").expect("a numeric string should parse");
+        assert_eq!(
+            id, 7,
+            "require_id_named should return the actual ID (7), not a constant, got: {id}",
+        );
+    }
+
+    #[test]
+    fn require_id_named_returns_error_when_key_is_missing() {
+        let args = Map::new();
+        let result = require_id_named(Some(&args), "comicvine_id");
+        assert!(result.is_err(), "a missing key should produce an error");
+    }
+
+    #[test]
+    fn require_id_named_returns_error_for_a_non_numeric_value() {
+        let args = single_arg("id", json!("not-a-number"));
+        let result = require_id_named(Some(&args), "id");
+        assert!(
+            result.is_err(),
+            "a non-numeric value should produce an error",
+        );
+    }
+}

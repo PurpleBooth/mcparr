@@ -405,7 +405,63 @@ mod tests {
             let result = issuer.authenticate(&creds).await;
             assert!(
                 result.is_ok(),
-                "a valid bearer token should authenticate, got {result:?}",
+                "a valid bearer token should authenticate, got: {result:?}",
+            );
+        }
+
+        #[test]
+        fn token_with_wrong_issuer_is_rejected_with_issuer_mismatch() {
+            // Craft a token signed by our key but with a foreign `iss` claim.
+            // The `delete InvalidIssuer match arm` mutant falls through to the
+            // generic InvalidSignature variant instead of IssuerMismatch.
+            let issuer = TokenIssuer::new("https://mcp.example.com", "mcparr")
+                .expect("issuer construction should succeed");
+            let now = Utc::now().timestamp();
+            let mut header = Header::new(Algorithm::RS256);
+            header.kid = Some(issuer.kid.clone());
+            let claims = json!({
+                "iss": "https://wrong.example.com",
+                "aud": issuer.audience,
+                "sub": "test-client",
+                "iat": now,
+                "exp": now + 3600,
+            });
+            let token = jsonwebtoken::encode(&header, &claims, &issuer.encoding_key)
+                .expect("manual token encoding should succeed");
+            let error = issuer
+                .validate(&token)
+                .expect_err("a wrong-issuer token should be rejected");
+            assert!(
+                matches!(error, AuthError::IssuerMismatch { .. }),
+                "expected IssuerMismatch for a wrong-issuer token, got: {error:?}",
+            );
+        }
+
+        #[test]
+        fn token_with_wrong_audience_is_rejected_with_audience_mismatch() {
+            // Craft a token signed by our key but with a foreign `aud` claim.
+            // The `delete InvalidAudience match arm` mutant falls through to
+            // the generic InvalidSignature variant instead of AudienceMismatch.
+            let issuer = TokenIssuer::new("https://mcp.example.com", "mcparr")
+                .expect("issuer construction should succeed");
+            let now = Utc::now().timestamp();
+            let mut header = Header::new(Algorithm::RS256);
+            header.kid = Some(issuer.kid.clone());
+            let claims = json!({
+                "iss": issuer.issuer,
+                "aud": "wrong-audience",
+                "sub": "test-client",
+                "iat": now,
+                "exp": now + 3600,
+            });
+            let token = jsonwebtoken::encode(&header, &claims, &issuer.encoding_key)
+                .expect("manual token encoding should succeed");
+            let error = issuer
+                .validate(&token)
+                .expect_err("a wrong-audience token should be rejected");
+            assert!(
+                matches!(error, AuthError::AudienceMismatch { .. }),
+                "expected AudienceMismatch for a wrong-audience token, got: {error:?}",
             );
         }
     }
@@ -475,6 +531,94 @@ mod tests {
             assert!(
                 issuer.client_id().is_none(),
                 "client_id accessor should return None when not configured",
+            );
+        }
+    }
+
+    mod accessors_and_debug {
+        use super::*;
+        use jsonwebtoken::DecodingKey;
+
+        #[test]
+        fn issuer_accessor_returns_configured_value() {
+            let issuer = TokenIssuer::new("https://mcp.example.com", "mcparr")
+                .expect("issuer construction should succeed");
+            assert_eq!(
+                issuer.issuer(),
+                "https://mcp.example.com",
+                "issuer accessor should return the configured issuer URL",
+            );
+        }
+
+        #[test]
+        fn audience_accessor_returns_configured_value() {
+            let issuer = TokenIssuer::new("https://mcp.example.com", "expected-audience")
+                .expect("issuer construction should succeed");
+            assert_eq!(
+                issuer.audience(),
+                "expected-audience",
+                "audience accessor should return the configured audience",
+            );
+        }
+
+        #[test]
+        fn debug_impl_does_not_leak_the_pem() {
+            let issuer = TokenIssuer::new("https://mcp.example.com", "mcparr")
+                .expect("issuer construction should succeed")
+                .with_client_credentials("client-id", "client-secret");
+            let debug_output = format!("{issuer:?}");
+            assert!(
+                debug_output.contains("[redacted]"),
+                "the Debug impl must redact secrets, got: {debug_output}",
+            );
+            assert!(
+                debug_output.contains("issuer"),
+                "the Debug impl should expose the non-secret 'issuer' field, got: {debug_output}",
+            );
+            assert!(
+                debug_output.contains("audience"),
+                "the Debug impl should expose the non-secret 'audience' field, got: {debug_output}",
+            );
+        }
+
+        #[test]
+        fn issue_token_sets_exp_to_now_plus_expires_in() {
+            let issuer = TokenIssuer::new("https://mcp.example.com", "mcparr")
+                .expect("issuer construction should succeed");
+            let before = Utc::now().timestamp();
+            let token = issuer
+                .issue_token("test-client", 3600, json!({}))
+                .expect("token issuance should succeed");
+            let after = Utc::now().timestamp();
+
+            // Decode without validation to read the exp claim directly.
+            let header = jsonwebtoken::decode_header(&token).expect("token header should decode");
+            let decoding_key = {
+                let jwk: jsonwebtoken::jwk::Jwk =
+                    serde_json::from_value(issuer.jwks().get("keys").unwrap()[0].clone())
+                        .expect("jwk should parse");
+                DecodingKey::from_jwk(&jwk).expect("jwk should produce a decoding key")
+            };
+            let mut validation = jsonwebtoken::Validation::new(header.alg);
+            validation.validate_exp = false;
+            validation.validate_aud = false;
+            validation.set_issuer(&["https://mcp.example.com"]);
+            let data =
+                jsonwebtoken::decode::<serde_json::Value>(&token, &decoding_key, &validation)
+                    .expect("token should decode for claim inspection");
+            let exp = data
+                .claims
+                .get("exp")
+                .and_then(serde_json::Value::as_i64)
+                .expect("token should have an exp claim");
+
+            // exp must equal before + 3600 (within the before/after window).
+            // The `+ -> *` mutant makes exp = before * 3600, which is billions
+            // of years in the future and nowhere near before + 3600.
+            assert!(
+                (exp - before - 3600).abs() <= (after - before) + 1,
+                "exp should be approximately now + 3600 seconds, \
+                 got exp={exp}, before={before}, after={after}",
             );
         }
     }

@@ -223,3 +223,121 @@ fn append_nzb_tool() -> Tool {
         std::sync::Arc::new(schema),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mcparr_server::ToolHandler;
+
+    // ---- ToolHandler::tools ----
+
+    #[test]
+    fn tools_returns_exactly_twelve_definitions() {
+        let handler = NzbgetTools::new("http://127.0.0.1:1/jsonrpc", "user", "pass");
+        let all = handler.tools();
+        assert_eq!(
+            all.len(),
+            12,
+            "tools() should return 12 tool definitions, got: {}",
+            all.len(),
+        );
+    }
+
+    #[test]
+    fn tools_advertises_the_expected_names() {
+        let handler = NzbgetTools::new("http://127.0.0.1:1/jsonrpc", "user", "pass");
+        let tools = handler.tools();
+        let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+        for expected in [
+            STATUS,
+            LIST_GROUPS,
+            APPEND_NZB,
+            PAUSE_GROUP,
+            DELETE_GROUP,
+            SCAN,
+        ] {
+            assert!(
+                names.contains(&expected),
+                "tools() should include '{expected}', got: {names:?}",
+            );
+        }
+    }
+
+    // ---- ToolHandler::category ----
+
+    #[test]
+    fn category_classifies_every_management_tool_as_media_management() {
+        let handler = NzbgetTools::new("http://127.0.0.1:1/jsonrpc", "user", "pass");
+        for name in [
+            APPEND_NZB,
+            PAUSE_GROUP,
+            RESUME_GROUP,
+            DELETE_GROUP,
+            PAUSE_DOWNLOAD,
+            RESUME_DOWNLOAD,
+            SCAN,
+        ] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::MediaManagement,
+                "'{name}' should be MediaManagement category",
+            );
+        }
+    }
+
+    #[test]
+    fn category_defaults_to_query_for_read_only_tools() {
+        let handler = NzbgetTools::new("http://127.0.0.1:1/jsonrpc", "user", "pass");
+        for name in [STATUS, LIST_GROUPS, GET_HISTORY, GET_CONFIG] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::Query,
+                "'{name}' should be Query category",
+            );
+        }
+    }
+
+    // ---- append_nzb_tool ----
+
+    #[test]
+    fn append_nzb_tool_produces_a_tool_named_append_nzb() {
+        let tool = append_nzb_tool();
+        assert_eq!(
+            tool.name.as_ref(),
+            APPEND_NZB,
+            "append_nzb_tool should produce a tool named 'append_nzb', got: {}",
+            tool.name,
+        );
+    }
+
+    #[test]
+    fn append_nzb_tool_sets_a_description_mentioning_the_queue() {
+        let tool = append_nzb_tool();
+        assert!(
+            tool.description
+                .as_ref()
+                .is_some_and(|d| d.contains("queue")),
+            "the append_nzb description should mention the queue, got: {:?}",
+            tool.description,
+        );
+    }
+
+    #[test]
+    fn append_nzb_tool_declares_filename_and_content_as_required() {
+        let tool = append_nzb_tool();
+        let required = tool
+            .input_schema
+            .get("required")
+            .and_then(Value::as_array)
+            .expect("the schema should declare a 'required' array");
+        let names: Vec<&str> = required.iter().filter_map(Value::as_str).collect();
+        assert!(
+            names.contains(&"filename"),
+            "the schema should require 'filename', got: {names:?}",
+        );
+        assert!(
+            names.contains(&"content"),
+            "the schema should require 'content', got: {names:?}",
+        );
+    }
+}

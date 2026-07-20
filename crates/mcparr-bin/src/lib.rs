@@ -17,7 +17,7 @@ mod cli;
 mod cli_derive;
 
 pub use cli::ServiceArgs;
-pub use cli_derive::{parse_args_from, try_parse_args_from};
+pub use cli_derive::{env_suffix, parse_args_from, try_parse_args_from};
 
 use mcparr_auth::{AuthProvider, AuthValidation, TokenIssuer};
 use mcparr_client::OAuthConfig;
@@ -51,6 +51,15 @@ pub enum AuthType {
     /// Username + password pair (e.g. `QBITTORRENT_USERNAME` /
     /// `QBITTORRENT_PASSWORD`).
     UsernamePassword,
+}
+
+/// Returns `true` when the given auth type requires a second credential
+/// (password) to be validated in addition to the primary credential.
+///
+/// Extracted from [`run_service`] so the `==` branch can be pinned directly.
+#[must_use]
+pub(crate) fn requires_password_validation(auth: AuthType) -> bool {
+    auth == AuthType::UsernamePassword
 }
 
 impl ServiceConfig {
@@ -132,7 +141,7 @@ where
     };
     validate_api_key(config.display_name, &cred1_env, &args.credential1)?;
 
-    if config.auth == AuthType::UsernamePassword {
+    if requires_password_validation(config.auth) {
         let password_env = format!("{}_PASSWORD", config.env_prefix);
         validate_api_key(config.display_name, &password_env, &args.credential2)?;
     }
@@ -214,7 +223,7 @@ where
 
 /// Resolve the [`Transport`] from parsed args, validating required `TLS`
 /// options.
-fn resolve_transport(args: &ServiceArgs) -> miette::Result<Transport> {
+pub(crate) fn resolve_transport(args: &ServiceArgs) -> miette::Result<Transport> {
     let bind = match args.transport.as_str() {
         "http" => args
             .bind
@@ -246,7 +255,7 @@ fn resolve_transport(args: &ServiceArgs) -> miette::Result<Transport> {
 
 /// Optionally create a `TokenIssuer` for the built-in `OAuth2` `JWT` issuer
 /// endpoint and register it as an authenticator on the server.
-fn resolve_oauth_issuer<H>(
+pub(crate) fn resolve_oauth_issuer<H>(
     service_name: &'static str,
     args: &ServiceArgs,
     transport: &Transport,
@@ -273,4 +282,299 @@ where
     let issuer = issuer.with_client_credentials(client_id, client_secret);
     *server_builder = server_builder.clone().with_authenticator(issuer.clone());
     Some(issuer)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    /// Serializes env-var mutation in the `run_service` test so concurrent
+    /// tests don't race on the process-wide environment.
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    /// Build a [`ServiceArgs`] with only the fields [`resolve_transport`] reads.
+    fn transport_args(
+        transport: &str,
+        bind: Option<&str>,
+        tls_cert: Option<&str>,
+        tls_key: Option<&str>,
+    ) -> ServiceArgs {
+        ServiceArgs {
+            url: String::new(),
+            credential1: String::new(),
+            credential2: String::new(),
+            mode: "full".to_string(),
+            oauth_token_url: None,
+            oauth_client_id: None,
+            oauth_client_secret: None,
+            oauth_scope: None,
+            jwks_url: None,
+            jwt_issuer: None,
+            jwt_audience: None,
+            transport: transport.to_string(),
+            bind: bind.map(String::from),
+            tls_cert: tls_cert.map(String::from),
+            tls_key: tls_key.map(String::from),
+            mcp_token_header: None,
+            mcp_token_value: None,
+            oauth_issuer: false,
+            oauth_issuer_client_id: None,
+            oauth_issuer_client_secret: None,
+        }
+    }
+
+    #[test]
+    fn resolve_transport_stdio_returns_stdio_variant() {
+        let args = transport_args("stdio", None, None, None);
+        let transport =
+            resolve_transport(&args).expect("stdio transport should resolve without error");
+        assert!(
+            matches!(transport, Transport::Stdio),
+            "transport 'stdio' should resolve to the Stdio variant, got: {transport:?}",
+        );
+    }
+
+    #[test]
+    fn resolve_transport_http_returns_http_variant_with_default_bind() {
+        let args = transport_args("http", None, None, None);
+        let transport =
+            resolve_transport(&args).expect("http transport should resolve without error");
+        assert!(
+            matches!(transport, Transport::Http { ref bind } if bind == "127.0.0.1:0"),
+            "transport 'http' should resolve to Http with default bind 127.0.0.1:0, got: {transport:?}",
+        );
+    }
+
+    #[test]
+    fn resolve_transport_http_returns_http_variant_with_custom_bind() {
+        let args = transport_args("http", Some("0.0.0.0:3000"), None, None);
+        let transport =
+            resolve_transport(&args).expect("http transport should resolve without error");
+        assert!(
+            matches!(transport, Transport::Http { ref bind } if bind == "0.0.0.0:3000"),
+            "transport 'http' with --bind should use the custom bind address, got: {transport:?}",
+        );
+    }
+
+    #[test]
+    fn resolve_transport_https_requires_tls_cert_and_key() {
+        let args = transport_args("https", None, None, None);
+        let result = resolve_transport(&args);
+        assert!(
+            result.is_err(),
+            "transport 'https' without --tls-cert/--tls-key should be an error",
+        );
+    }
+
+    #[test]
+    fn resolve_transport_https_returns_https_variant_with_cert_and_key() {
+        let args = transport_args(
+            "https",
+            Some("0.0.0.0:8443"),
+            Some("/cert.pem"),
+            Some("/key.pem"),
+        );
+        let transport =
+            resolve_transport(&args).expect("https transport should resolve with cert+key");
+        assert!(
+            matches!(
+                transport,
+                Transport::Https { ref bind, ref cert, ref key }
+                    if bind == "0.0.0.0:8443" && cert == "/cert.pem" && key == "/key.pem"
+            ),
+            "transport 'https' should resolve to Https with bind, cert, and key, got: {transport:?}",
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // requires_password_validation — kills the `==`->`!=` mutant on the
+    // AuthType branch in run_service.
+    // ------------------------------------------------------------------
+
+    #[test]
+    fn requires_password_validation_is_true_for_username_password() {
+        // Real code: true. `==`->`!=` mutant: false.
+        assert!(
+            requires_password_validation(AuthType::UsernamePassword),
+            "UsernamePassword auth must require a password (second credential)",
+        );
+    }
+
+    #[test]
+    fn requires_password_validation_is_false_for_api_key() {
+        // Real code: false. `==`->`!=` mutant: true.
+        assert!(
+            !requires_password_validation(AuthType::ApiKey),
+            "ApiKey auth must NOT require a password",
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // resolve_oauth_issuer — kills the four mutants on the guard at line 258
+    // (`-> None`, `||`->`&&`, and two `delete !` flips).
+    // ------------------------------------------------------------------
+
+    /// A minimal handler satisfying the `ToolHandler + OAuthCapable + Clone`
+    /// bounds so a test `McpServer<H>` can be built.
+    #[derive(Clone)]
+    struct StubHandler;
+
+    impl mcparr_server::ToolHandler for StubHandler {
+        fn tools(&self) -> Vec<rmcp::model::Tool> {
+            vec![]
+        }
+
+        async fn call(
+            &self,
+            _name: &str,
+            _arguments: Option<&serde_json::Map<String, serde_json::Value>>,
+        ) -> mcparr_server::ToolOutput {
+            Ok(vec![])
+        }
+    }
+
+    impl mcparr_server::OAuthCapable for StubHandler {
+        fn with_oauth(self, _config: mcparr_client::OAuthConfig) -> Self {
+            self
+        }
+    }
+
+    /// Build a [`ServiceArgs`] with oauth-issuer fields explicitly set.
+    fn issuer_args(
+        oauth_issuer: bool,
+        client_id: Option<&str>,
+        client_secret: Option<&str>,
+    ) -> ServiceArgs {
+        ServiceArgs {
+            url: String::new(),
+            credential1: String::new(),
+            credential2: String::new(),
+            mode: "full".to_string(),
+            oauth_token_url: None,
+            oauth_client_id: None,
+            oauth_client_secret: None,
+            oauth_scope: None,
+            jwks_url: None,
+            jwt_issuer: None,
+            jwt_audience: None,
+            transport: "http".to_string(),
+            bind: Some("127.0.0.1:0".to_string()),
+            tls_cert: None,
+            tls_key: None,
+            mcp_token_header: None,
+            mcp_token_value: None,
+            oauth_issuer,
+            oauth_issuer_client_id: client_id.map(String::from),
+            oauth_issuer_client_secret: client_secret.map(String::from),
+        }
+    }
+
+    #[test]
+    fn resolve_oauth_issuer_returns_some_when_enabled_on_http_with_credentials() {
+        // All conditions met: oauth_issuer=true, http transport, id+secret set.
+        // Kills `-> None` (whole-function) and the operator mutants that cause
+        // an early `None` return.
+        let args = issuer_args(true, Some("client-id"), Some("client-secret"));
+        let transport = Transport::Http {
+            bind: "127.0.0.1:0".to_string(),
+        };
+        let mut server = McpServer::new("test", "0.1.0", StubHandler);
+        let issuer = resolve_oauth_issuer("test", &args, &transport, &mut server);
+        assert!(
+            issuer.is_some(),
+            "resolve_oauth_issuer must return Some when oauth_issuer is enabled, the transport is \
+             HTTP, and client credentials are set",
+        );
+    }
+
+    #[test]
+    fn resolve_oauth_issuer_returns_none_when_not_enabled() {
+        // oauth_issuer=false must short-circuit to None regardless of transport.
+        // Kills the `||`->`&&` mutant (which would require BOTH conditions) and
+        // the `delete !` mutant on `!args.oauth_issuer` (which would proceed).
+        let args = issuer_args(false, Some("client-id"), Some("client-secret"));
+        let transport = Transport::Http {
+            bind: "127.0.0.1:0".to_string(),
+        };
+        let mut server = McpServer::new("test", "0.1.0", StubHandler);
+        let issuer = resolve_oauth_issuer("test", &args, &transport, &mut server);
+        assert!(
+            issuer.is_none(),
+            "resolve_oauth_issuer must return None when oauth_issuer is disabled",
+        );
+    }
+
+    #[test]
+    fn resolve_oauth_issuer_returns_none_on_stdio_transport() {
+        // Even with oauth_issuer=true, the stdio transport must return None.
+        // Kills the `delete !` mutant on `!matches!(transport, Http|Https)`
+        // (which would proceed on stdio and then hit the unreachable match arm).
+        let args = issuer_args(true, Some("client-id"), Some("client-secret"));
+        let transport = Transport::Stdio;
+        let mut server = McpServer::new("test", "0.1.0", StubHandler);
+        let issuer = resolve_oauth_issuer("test", &args, &transport, &mut server);
+        assert!(
+            issuer.is_none(),
+            "resolve_oauth_issuer must return None on the stdio transport even when oauth_issuer \
+             is enabled",
+        );
+    }
+
+    #[test]
+    fn resolve_oauth_issuer_returns_none_without_client_credentials() {
+        // oauth_issuer=true on http, but no client_id/secret → None.
+        let args = issuer_args(true, None, None);
+        let transport = Transport::Http {
+            bind: "127.0.0.1:0".to_string(),
+        };
+        let mut server = McpServer::new("test", "0.1.0", StubHandler);
+        let issuer = resolve_oauth_issuer("test", &args, &transport, &mut server);
+        assert!(
+            issuer.is_none(),
+            "resolve_oauth_issuer must return None when client credentials are missing",
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // run_service — kills the `replace run_service -> Ok(())` mutant by
+    // asserting it returns an error when the upstream URL is missing.
+    // ------------------------------------------------------------------
+
+    #[tokio::test]
+    async fn run_service_returns_error_when_the_upstream_is_unreachable() {
+        // The `replace run_service -> Ok(())` mutant returns Ok(()) for any
+        // input. We provide a syntactically valid URL + API key so clap's
+        // argument parsing succeeds and the function body actually runs, then
+        // let the real code fail when it tries to bind/serve on an unreachable
+        // upstream. The mutant would return Ok(()) here.
+        //
+        // Set the env vars under the lock, then drop it before awaiting so we
+        // don't hold a lock across an await (clippy::await_holding_lock).
+        {
+            let _guard = ENV_LOCK.lock().expect("env lock");
+            unsafe {
+                std::env::set_var("RUN_SERVICE_TEST_URL", "http://127.0.0.1:1");
+                std::env::set_var("RUN_SERVICE_TEST_API_KEY", "any-key");
+            }
+        }
+
+        let config = ServiceConfig::new("test-svc", "Test Svc", "RUN_SERVICE_TEST")
+            .description("test service");
+        let result = run_service(config, |_args| StubHandler).await;
+
+        {
+            let _guard = ENV_LOCK.lock().expect("env lock");
+            unsafe {
+                std::env::remove_var("RUN_SERVICE_TEST_URL");
+                std::env::remove_var("RUN_SERVICE_TEST_API_KEY");
+            }
+        }
+
+        assert!(
+            result.is_err(),
+            "run_service must return an error when serving fails (the real code tries to bind), \
+             not Ok(()) — got: {result:?}",
+        );
+    }
 }

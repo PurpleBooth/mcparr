@@ -181,7 +181,8 @@ impl ServiceCliArgs {
 /// argument's env var at runtime. The suffix is appended to `{PREFIX}_`.
 /// These must match the clap arg ids (which default to the field name in
 /// kebab-case converted to the env suffix).
-fn env_suffix(arg_id: &str) -> Option<&'static str> {
+#[must_use]
+pub fn env_suffix(arg_id: &str) -> Option<&'static str> {
     // Clap derive uses the field name (snake_case) as the argument id by
     // default; the `--long` flag is the kebab-case form. We match on the id.
     match arg_id {

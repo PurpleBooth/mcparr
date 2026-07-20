@@ -47,20 +47,32 @@ exit 0
 
 /// Run the compiled helper binary with the fake `docker` on `PATH`.
 fn run_helper(dir: &Path, extra_args: &[&str]) -> std::process::Output {
+    run_helper_with_env(dir, extra_args, &[])
+}
+
+/// Run the helper with extra environment variable overrides, in addition to
+/// the defaults that keep the test fast (`MAX_ATTEMPTS=2`, `POLL_INTERVAL=1ms`).
+fn run_helper_with_env(
+    dir: &Path,
+    extra_args: &[&str],
+    extra_env: &[(&str, &str)],
+) -> std::process::Output {
     let bin_dir = dir.join("bin");
     let path = format!(
         "{}:{}",
         bin_dir.display(),
         std::env::var("PATH").expect("PATH should be set")
     );
-    Command::new(env!("CARGO_BIN_EXE_bazarr-docs-helper"))
-        .args(extra_args)
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_bazarr-docs-helper"));
+    cmd.args(extra_args)
         .env("PATH", path)
         .env("BAZARR_DOCS_HELPER_MAX_ATTEMPTS", "2")
         .env("BAZARR_DOCS_HELPER_POLL_INTERVAL_MS", "1")
-        .current_dir(dir)
-        .output()
-        .expect("the helper binary should run")
+        .current_dir(dir);
+    for (k, v) in extra_env {
+        cmd.env(k, v);
+    }
+    cmd.output().expect("the helper binary should run")
 }
 
 #[test]
@@ -192,6 +204,117 @@ fn health_check_requires_an_actual_200_status() {
     assert!(
         !output_path.exists(),
         "no docs should be downloaded when the health check fails",
+    );
+
+    fs::remove_dir_all(&dir).ok();
+}
+
+/// The "still waiting" progress message must fire on the every-5th attempt
+/// boundary (attempt 5, 10, …), and only there.
+///
+/// This kills three mutants on `if attempt % 5 == 0` at once:
+/// - `%` → `/` (division: attempt 5 → 5/5==0 false, never prints)
+/// - `%` → `+` (addition: attempt 5 → 5+5==0 false, never prints)
+/// - `==` → `!=` (inverted: prints on attempts 1-4, 6-9 instead of 5, 10)
+///
+/// With five unhealthy attempts the real code prints the progress message
+/// exactly once (at attempt 5); each mutant above changes that count.
+#[test]
+fn progress_message_is_printed_on_every_fifth_attempt() {
+    let dir = std::env::temp_dir().join(format!(
+        "bazarr-docs-helper-progress-{}",
+        std::process::id()
+    ));
+    fs::create_dir_all(&dir).expect("temp dir should be creatable");
+    // The container never reports 200, so all five attempts run.
+    install_fake_docker(&dir, false);
+
+    let output = run_helper_with_env(
+        &dir,
+        &[
+            "--output",
+            dir.join("bazarr-api.json")
+                .to_str()
+                .expect("path should be UTF-8"),
+        ],
+        &[("BAZARR_DOCS_HELPER_MAX_ATTEMPTS", "5")],
+    );
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let combined = format!("{stdout}{stderr}");
+
+    // The real code prints "still waiting (attempt 5/5)" exactly once.
+    // The `==` → `!=` mutant prints attempts 1,2,3,4 but NOT 5.
+    // The `%` → `/` and `%` → `+` mutants never print at all.
+    let progress_count = combined.matches("still waiting").count();
+    assert_eq!(
+        progress_count, 1,
+        "the progress message should fire once (at attempt 5 of 5), got {progress_count} occurrences in:\n{combined}",
+    );
+
+    fs::remove_dir_all(&dir).ok();
+}
+
+/// A response body that is non-empty but contains neither `"swagger"` nor
+/// `"openapi"` must be rejected — the helper must not write arbitrary
+/// non-doc content to the output file.
+///
+/// Kills the `&&` → `||` mutant on
+/// `!body.is_empty() && (body.contains("swagger") || …)`, which would accept
+/// any non-empty body and write it as if it were the API docs.
+#[test]
+fn non_empty_body_without_swagger_markers_is_rejected() {
+    let dir =
+        std::env::temp_dir().join(format!("bazarr-docs-helper-nonspec-{}", std::process::id()));
+    fs::create_dir_all(&dir).expect("temp dir should be creatable");
+
+    // Build a fake docker whose docs endpoint serves a non-empty body that
+    // contains neither swagger nor openapi markers.
+    let bin_dir = dir.join("bin");
+    fs::create_dir_all(&bin_dir).expect("fake bin dir should be creatable");
+    let script = format!(
+        r#"#!/bin/sh
+log="{}"
+echo "$*" >> "$log"
+case "$*" in
+  *"api/system/status"*) printf '200' ;;
+  *"/api/swagger.json"*) printf '<html>not a swagger doc</html>' ;;
+  *"/api/doc"*) printf '<html>not an openapi doc</html>' ;;
+  *"/swagger.json"*) printf '<html>still not docs</html>' ;;
+  *"/api/openapi.json"*) printf '<html>definitely not docs</html>' ;;
+esac
+exit 0
+"#,
+        dir.join("calls.log").display(),
+    );
+    let docker = bin_dir.join("docker");
+    fs::write(&docker, script).expect("fake docker script should be writable");
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&docker, fs::Permissions::from_mode(0o755))
+            .expect("fake docker should be markable executable");
+    }
+
+    let output_path = dir.join("bazarr-api.json");
+    let output = run_helper(
+        &dir,
+        &[
+            "--output",
+            output_path.to_str().expect("path should be UTF-8"),
+        ],
+    );
+
+    // The real code rejects the body and fails; the `&&`→`||` mutant would
+    // accept the first non-empty body and exit 0.
+    assert!(
+        !output.status.success(),
+        "a non-empty body without swagger/openapi markers must be rejected, not written as docs; stderr: {}",
+        String::from_utf8_lossy(&output.stderr),
+    );
+    assert!(
+        !output_path.exists(),
+        "no docs file should be written when no endpoint serves a swagger/openapi document",
     );
 
     fs::remove_dir_all(&dir).ok();

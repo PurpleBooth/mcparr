@@ -193,3 +193,69 @@ impl ToolHandler for MylarTools {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mcparr_server::ToolHandler;
+
+    // ---- ToolHandler::tools ----
+
+    #[test]
+    fn tools_returns_exactly_eleven_definitions() {
+        let handler = MylarTools::new("http://127.0.0.1:1", "key");
+        let all = handler.tools();
+        assert_eq!(
+            all.len(),
+            11,
+            "tools() should return 11 tool definitions, got: {}",
+            all.len(),
+        );
+    }
+
+    #[test]
+    fn tools_advertises_the_expected_names() {
+        let handler = MylarTools::new("http://127.0.0.1:1", "key");
+        let tools = handler.tools();
+        let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
+        for expected in [
+            LIST_COMICS,
+            GET_COMIC,
+            HISTORY,
+            SEARCH,
+            ADD_COMIC,
+            REFRESH_COMIC,
+        ] {
+            assert!(
+                names.contains(&expected),
+                "tools() should include '{expected}', got: {names:?}",
+            );
+        }
+    }
+
+    // ---- ToolHandler::category ----
+
+    #[test]
+    fn category_classifies_every_management_tool_as_media_management() {
+        let handler = MylarTools::new("http://127.0.0.1:1", "key");
+        for name in [ADD_COMIC, QUEUE_COMIC, SEARCH_WANTED, REFRESH_COMIC] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::MediaManagement,
+                "'{name}' should be MediaManagement category",
+            );
+        }
+    }
+
+    #[test]
+    fn category_defaults_to_query_for_read_only_tools() {
+        let handler = MylarTools::new("http://127.0.0.1:1", "key");
+        for name in [LIST_COMICS, GET_COMIC, HISTORY, LOGS, SEARCH] {
+            assert_eq!(
+                handler.category(name),
+                ToolCategory::Query,
+                "'{name}' should be Query category",
+            );
+        }
+    }
+}
