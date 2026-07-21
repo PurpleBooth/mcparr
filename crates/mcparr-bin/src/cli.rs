@@ -5,6 +5,29 @@
 //! This module holds only the runtime [`ServiceArgs`] struct that the derived
 //! parser maps into and that [`crate::run_service`] consumes.
 
+/// What the service binary should do after parsing arguments and building the
+/// tool handler.
+///
+/// The default ([`CliAction::Serve`]) preserves the original behaviour: run
+/// the `MCP` server over the selected transport. The `list` and `call`
+/// subcommands expose the same tools directly on the command line, respecting
+/// the same [`AccessMode`](mcparr_server::AccessMode) gating as the server.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum CliAction {
+    /// Run the `MCP` server over the selected transport (default).
+    #[default]
+    Serve,
+    /// Print the tools visible under the current access mode, one per line.
+    List,
+    /// Invoke a single tool by name and print its result.
+    Call {
+        /// The tool name to invoke.
+        tool: String,
+        /// `key=value` argument pairs parsed from `--arg KEY=VALUE` flags.
+        args: Vec<(String, String)>,
+    },
+}
+
 /// Parsed command-line arguments shared by all `mcparr` service binaries.
 ///
 /// For `AuthType::ApiKey` services, `credential1` holds the API key and
@@ -54,4 +77,6 @@ pub struct ServiceArgs {
     pub oauth_issuer_client_id: Option<String>,
     /// Client secret expected by the built-in `OAuth2` issuer.
     pub oauth_issuer_client_secret: Option<String>,
+    /// Which action to take: serve, list tools, or call a tool.
+    pub action: CliAction,
 }

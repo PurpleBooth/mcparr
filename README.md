@@ -1,9 +1,11 @@
 # mcparr
 
-Model Context Protocol (`MCP`) servers for the media-management stack running
+Model Context Protocol (MCP) servers for the media-management stack running
 in the cluster — `Sonarr`, `Radarr`, `Lidarr`, `LazyLibrarian`, `SABnzbd`,
 `qBittorrent`, `Prowlarr`, `Seerr`, `Overseerr`, `Readarr`, `Whisparr`, `Bazarr`,
-`Mylar`, `Kapowarr`, and `Nzbget`. One codebase, one binary per service.
+`Mylar`, `Kapowarr`, and `Nzbget`.
+
+No affiation with any of these projects.
 
 ## Quick start
 
@@ -46,20 +48,20 @@ target/debug/lidarr-mcparr --help
 
 ## Documentation
 
-Tasks (activities a user might want to achieve):
+Tutorials
 
 - [Add a server to an MCP client](docs/tasks/add-to-client.md) — connect to
-  Claude Desktop, Cursor, Cline, or any stdio `MCP` client
-- [Authenticate with OIDC](docs/tasks/authenticate-oidc.md) — require `JWT`
+  Claude Desktop, Cursor, Cline, or any stdio MCP client
+- [Authenticate with OIDC](docs/tasks/authenticate-oidc.md) — require JWT
   bearer token validation against your identity provider's `JWKS` endpoint
 - [Authenticate with OAuth2](docs/tasks/authenticate-oauth2.md) — obtain a
   bearer token for upstreams behind an auth proxy
 - [Access modes](docs/tasks/run-read-only.md) — choose between `read-only`,
   `media-management`, and `full` access
-- [Serve over HTTP or HTTPS](docs/tasks/serve-http.md) — switch from `stdio`
+- [Serve over HTTP or HTTPS](docs/tasks/serve-http.md) — switch from stdio
   to network transport
 
-Per-tool recipes:
+### Tool examples
 
 - [list_series](docs/tasks/tool-list-series.md) — list monitored series from a
   `Servarr`-family instance
@@ -82,7 +84,7 @@ Per-tool recipes:
 - [list_authors](docs/tasks/tool-lazylibrarian-authors.md) — list all authors
   from `LazyLibrarian`
 
-Reference (tables of options, flags, types, and contracts):
+### References
 
 - Tool references — the tools each binary exposes, verified against the
   binary's own `tools/list` response:

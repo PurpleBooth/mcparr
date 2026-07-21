@@ -14,10 +14,10 @@
 //! apply to the configured [`AuthType`], and map the result to the shared
 //! [`ServiceArgs`] consumed by [`crate::run_service`].
 
-use clap::{Args, Command, FromArgMatches};
+use clap::{ArgMatches, Args, Command, FromArgMatches};
 
 use crate::AuthType;
-use crate::cli::ServiceArgs;
+use crate::cli::{CliAction, ServiceArgs};
 
 /// Long help text for the `--mode` argument.
 const MODE_HELP: &str = concat!(
@@ -142,8 +142,8 @@ pub struct ServiceCliArgs {
 impl ServiceCliArgs {
     /// Map the parsed derived args into the shared [`ServiceArgs`] consumed
     /// by [`crate::run_service`], resolving the credential pair from the
-    /// configured [`AuthType`].
-    fn into_service_args(self, auth: AuthType) -> ServiceArgs {
+    /// configured [`AuthType`] and the chosen subcommand into a [`CliAction`].
+    fn into_service_args(self, auth: AuthType, action: CliAction) -> ServiceArgs {
         let (credential1, credential2) = match auth {
             AuthType::ApiKey => (self.api_key.unwrap_or_default(), String::new()),
             AuthType::UsernamePassword => (
@@ -173,8 +173,70 @@ impl ServiceCliArgs {
             oauth_issuer: self.oauth_issuer,
             oauth_issuer_client_id: self.oauth_issuer_client_id,
             oauth_issuer_client_secret: self.oauth_issuer_client_secret,
+            action,
         }
     }
+}
+
+/// Extract the selected subcommand from the parsed [`ArgMatches`], defaulting
+/// to [`CliAction::Serve`] when none was given.
+///
+/// # Errors
+///
+/// Returns a clap error when a `--arg` value is not of the form `KEY=VALUE`.
+fn action_from_matches(matches: &ArgMatches) -> Result<CliAction, clap::Error> {
+    match matches.subcommand() {
+        Some(("list", _)) => Ok(CliAction::List),
+        Some(("call", sub)) => {
+            let tool = sub
+                .get_one::<String>("tool")
+                .map(String::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let args = parse_arg_pairs(sub)?;
+            Ok(CliAction::Call { tool, args })
+        }
+        _ => Ok(CliAction::Serve),
+    }
+}
+
+/// Parse the repeatable `--arg KEY=VALUE` flags from a `call` subcommand
+/// match into ordered `(key, value)` pairs.
+///
+/// # Errors
+///
+/// Returns a clap error when a value lacks an `=` separator or an empty key.
+fn parse_arg_pairs(sub: &ArgMatches) -> Result<Vec<(String, String)>, clap::Error> {
+    let raw = sub.get_many::<String>("arg");
+    let Some(values) = raw else {
+        return Ok(Vec::new());
+    };
+    values
+        .map(|v| split_key_value(v))
+        .collect::<Result<Vec<_>, _>>()
+}
+
+/// Split a `KEY=VALUE` string into its key and value parts.
+///
+/// # Errors
+///
+/// Returns a clap error when `kv` contains no `=` or an empty key.
+fn split_key_value(kv: &str) -> Result<(String, String), clap::Error> {
+    let (key, value) = kv
+        .split_once('=')
+        .ok_or_else(|| invalid_arg_error(kv, "missing '=' separator"))?;
+    if key.is_empty() {
+        return Err(invalid_arg_error(kv, "empty argument name"));
+    }
+    Ok((key.to_string(), value.to_string()))
+}
+
+/// Build a clap error for a malformed `--arg` value.
+fn invalid_arg_error(value: &str, reason: &str) -> clap::Error {
+    clap::Error::raw(
+        clap::error::ErrorKind::ValueValidation,
+        format!("invalid --arg '{value}': {reason} (expected KEY=VALUE)\n"),
+    )
 }
 
 /// Field-name → environment-variable suffix mapping used to stamp each
@@ -227,6 +289,33 @@ fn build_command(name: &str, about: &str, prefix: &str, auth: AuthType) -> Comma
         .about(about.to_string())
         .long_about(None);
 
+    // Add subcommands so each tool can be invoked directly from the command
+    // line. When no subcommand is given, the binary serves (the original
+    // behaviour), preserving backward compatibility.
+    let cmd = cmd
+        .subcommand(
+            Command::new("serve").about("Run the MCP server over the selected transport (default)"),
+        )
+        .subcommand(
+            Command::new("list").about("List the tools available under the current access mode"),
+        )
+        .subcommand(
+            Command::new("call")
+                .about("Invoke a single tool by name and print its result")
+                .arg(
+                    clap::Arg::new("tool")
+                        .help("The name of the tool to invoke")
+                        .required(true)
+                        .index(1),
+                )
+                .arg(
+                    clap::Arg::new("arg")
+                        .help("Tool argument as KEY=VALUE (repeatable)")
+                        .long("arg")
+                        .action(clap::ArgAction::Append),
+                ),
+        );
+
     // Stamp each argument's environment variable to `{PREFIX}_{SUFFIX}` and
     // hide the credential fields that don't apply to this auth type.
     let hidden_credential = match auth {
@@ -270,7 +359,8 @@ pub fn try_parse_args_from(
         Ok(cli) => cli,
         Err(e) => e.exit(),
     };
-    Ok(cli.into_service_args(auth))
+    let action = action_from_matches(&matches)?;
+    Ok(cli.into_service_args(auth, action))
 }
 
 /// Parse CLI args (from an argv slice) for the service identified by `name`
@@ -299,8 +389,9 @@ pub fn parse_args_from(
 pub fn parse(name: &str, about: &str, prefix: &str, auth: AuthType) -> ServiceArgs {
     let cmd = build_command(name, about, prefix, auth);
     let matches = cmd.get_matches();
+    let action = action_from_matches(&matches).unwrap_or_else(|e| e.exit());
     match ServiceCliArgs::from_arg_matches(&matches) {
-        Ok(cli) => cli.into_service_args(auth),
+        Ok(cli) => cli.into_service_args(auth, action),
         Err(e) => e.exit(),
     }
 }
@@ -325,5 +416,223 @@ mod tests {
         assert!(cmd_debug.contains("ZZZ_API_KEY"));
         assert!(cmd_debug.contains("ZZZ_MODE"));
         assert!(cmd_debug.contains("ZZZ_TRANSPORT"));
+    }
+
+    // ------------------------------------------------------------------
+    // Subcommand → CliAction mapping
+    // ------------------------------------------------------------------
+
+    #[test]
+    fn no_subcommand_defaults_to_serve_action() {
+        let args = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &["lidarr", "--url", "http://x", "--api-key", "k"],
+        )
+        .expect("default invocation should parse");
+        assert_eq!(
+            args.action,
+            CliAction::Serve,
+            "no subcommand must default to Serve",
+        );
+    }
+
+    #[test]
+    fn serve_subcommand_parses_to_serve_action() {
+        let args = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &["lidarr", "--url", "http://x", "--api-key", "k", "serve"],
+        )
+        .expect("'serve' subcommand should parse");
+        assert_eq!(args.action, CliAction::Serve, "explicit 'serve' → Serve");
+    }
+
+    #[test]
+    fn list_subcommand_parses_to_list_action() {
+        let args = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &["lidarr", "--url", "http://x", "--api-key", "k", "list"],
+        )
+        .expect("'list' subcommand should parse");
+        assert_eq!(args.action, CliAction::List, "'list' → List");
+    }
+
+    #[test]
+    fn call_subcommand_parses_tool_name_and_args() {
+        let args = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &[
+                "lidarr",
+                "--url",
+                "http://x",
+                "--api-key",
+                "k",
+                "call",
+                "search",
+                "--arg",
+                "term=foo",
+                "--arg",
+                "year=2024",
+            ],
+        )
+        .expect("'call' with args should parse");
+        match args.action {
+            CliAction::Call { tool, args } => {
+                assert_eq!(tool, "search", "tool name should be 'search'");
+                assert_eq!(
+                    args,
+                    vec![
+                        ("term".to_string(), "foo".to_string()),
+                        ("year".to_string(), "2024".to_string()),
+                    ],
+                    "arg pairs should preserve order and values",
+                );
+            }
+            other => panic!("expected Call, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn call_subcommand_works_with_no_args() {
+        let args = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &[
+                "lidarr",
+                "--url",
+                "http://x",
+                "--api-key",
+                "k",
+                "call",
+                "list_series",
+            ],
+        )
+        .expect("'call' with no --arg should parse");
+        match args.action {
+            CliAction::Call { tool, args } => {
+                assert_eq!(tool, "list_series", "tool name should be 'list_series'");
+                assert!(args.is_empty(), "no --arg should yield empty args vec");
+            }
+            other => panic!("expected Call, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn call_subcommand_requires_a_tool_name() {
+        let result = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &["lidarr", "--url", "http://x", "--api-key", "k", "call"],
+        );
+        assert!(
+            result.is_err(),
+            "'call' without a tool name should be a parse error",
+        );
+    }
+
+    #[test]
+    fn call_subcommand_rejects_arg_without_equals() {
+        let result = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &[
+                "lidarr",
+                "--url",
+                "http://x",
+                "--api-key",
+                "k",
+                "call",
+                "search",
+                "--arg",
+                "noequals",
+            ],
+        );
+        assert!(
+            result.is_err(),
+            "an --arg value without '=' must be rejected",
+        );
+    }
+
+    #[test]
+    fn call_subcommand_rejects_empty_key() {
+        let result = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &[
+                "lidarr",
+                "--url",
+                "http://x",
+                "--api-key",
+                "k",
+                "call",
+                "search",
+                "--arg",
+                "=value",
+            ],
+        );
+        assert!(
+            result.is_err(),
+            "an --arg value with an empty key must be rejected",
+        );
+    }
+
+    #[test]
+    fn call_arg_value_may_contain_equals() {
+        let args = try_parse_args_from(
+            "lidarr",
+            "Music",
+            "LIDARR",
+            AuthType::ApiKey,
+            &[
+                "lidarr",
+                "--url",
+                "http://x",
+                "--api-key",
+                "k",
+                "call",
+                "search",
+                "--arg",
+                "url=http://example.com?a=b",
+            ],
+        )
+        .expect("a value containing '=' should parse (split on first '=')");
+        match args.action {
+            CliAction::Call { args, .. } => {
+                assert_eq!(
+                    args,
+                    vec![("url".to_string(), "http://example.com?a=b".to_string())],
+                    "the value should keep everything after the first '='",
+                );
+            }
+            other => panic!("expected Call, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn build_command_advertises_all_three_subcommands() {
+        let cmd = build_command("lidarr", "Music", "LIDARR", AuthType::ApiKey);
+        let debug = format!("{cmd:?}");
+        assert!(debug.contains("serve"), "help should advertise 'serve'");
+        assert!(debug.contains("list"), "help should advertise 'list'");
+        assert!(debug.contains("call"), "help should advertise 'call'");
     }
 }

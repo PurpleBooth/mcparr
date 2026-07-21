@@ -19,6 +19,7 @@ mcparr-server.workspace = true
 mcparr-transport.workspace = true
 miette.workspace = true
 rmcp.workspace = true
+serde_json.workspace = true
 tokio.workspace = true
 
 [dev-dependencies]

@@ -13,7 +13,7 @@ lint:
     cargo clippy --all-targets --all-features -- --deny warnings
 
 # Run the Rust test suite across the workspace.
-test:
+cargo-test:
     cargo test --all-features
 
 # Collect every specdown spec (root README plus docs/) using the native
@@ -23,6 +23,10 @@ specs := shell("echo README.md $(find docs -type f -name '*.md' | sort)")
 # Run the specdown specification tests under docs/ and the root README.
 specdown:
     specdown run {{specs}}
+
+# Run tests
+test: cargo-test specdown
+    echo lgtm
 
 # Re-download the upstream OpenAPI specs and regenerate the contract-validation
 # JSON schemas. Run after upgrading a Servarr service to catch contract drift.

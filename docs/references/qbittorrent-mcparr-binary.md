@@ -11,7 +11,13 @@ qbittorrent-mcparr --help
 ``` shell,verify(script_name="qbittorrent-help",stream=stdout)
 BitTorrent client
 
-Usage: qbittorrent-mcparr [OPTIONS] --url <URL>
+Usage: qbittorrent-mcparr [OPTIONS] --url <URL> [COMMAND]
+
+Commands:
+  serve  Run the MCP server over the selected transport (default)
+  list   List the tools available under the current access mode
+  call   Invoke a single tool by name and print its result
+  help   Print this message or the help of the given subcommand(s)
 
 Options:
       --url <URL>

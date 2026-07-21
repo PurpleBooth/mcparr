@@ -11,7 +11,13 @@ readarr-mcparr --help
 ``` shell,verify(script_name="readarr-help",stream=stdout)
 eBook and audiobook manager
 
-Usage: readarr-mcparr [OPTIONS] --url <URL>
+Usage: readarr-mcparr [OPTIONS] --url <URL> [COMMAND]
+
+Commands:
+  serve  Run the MCP server over the selected transport (default)
+  list   List the tools available under the current access mode
+  call   Invoke a single tool by name and print its result
+  help   Print this message or the help of the given subcommand(s)
 
 Options:
       --url <URL>
