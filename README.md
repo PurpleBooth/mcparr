@@ -119,8 +119,7 @@ target/debug/lidarr-mcparr --help
   [seerr](docs/references/seerr-mcparr-binary.md),
   [sonarr](docs/references/sonarr-mcparr-binary.md),
   [whisparr](docs/references/whisparr-mcparr-binary.md)
-- Error references — how each binary reports config errors with `miette`
-  diagnostics:
+- Error references — how each binary reports config errors as diagnostics:
   [bazarr](docs/references/bazarr-mcparr-errors.md),
   [kapowarr](docs/references/kapowarr-mcparr-errors.md),
   [lazylibrarian](docs/references/lazylibrarian-mcparr-errors.md),

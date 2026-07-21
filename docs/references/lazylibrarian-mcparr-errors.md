@@ -1,6 +1,6 @@
 # lazylibrarian-mcparr errors
 
-The binary validates the upstream connection settings before starting and reports problems as miette diagnostics.
+The binary validates the upstream connection settings before starting and reports problems as diagnostics.
 
 ## Missing configuration
 
