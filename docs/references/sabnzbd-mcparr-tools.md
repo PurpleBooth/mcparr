@@ -90,3 +90,22 @@ restart_repair — Restart SABnzbd and trigger a queue repair.
 shutdown_restart — Restart the SABnzbd service.
 ```
 
+## Task documents
+
+- [queue_status](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/queue_status.md)
+- [add_nzb](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/add_nzb.md)
+- [pause_queue](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/pause_queue.md)
+- [resume_queue](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/resume_queue.md)
+- [get_history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/get_history.md)
+- [get_server_stats](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/get_server_stats.md)
+- [get_full_status](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/get_full_status.md)
+- [get_version](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/get_version.md)
+- [get_config](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/get_config.md)
+- [delete_job](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/delete_job.md)
+- [retry_job](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/retry_job.md)
+- [set_speed_limit](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/set_speed_limit.md)
+- [toggle_pause](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/toggle_pause.md)
+- [change_complete_action](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/change_complete_action.md)
+- [purge_queue](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/purge_queue.md)
+- [restart_repair](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/restart_repair.md)
+- [shutdown_restart](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/sabnzbd/shutdown_restart.md)

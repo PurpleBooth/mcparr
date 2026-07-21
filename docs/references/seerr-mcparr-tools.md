@@ -96,3 +96,22 @@ submit_request (mediaType) — Submit a new media request. Requires mediaType ('
 regenerate_api_key — Regenerate the API key.
 ```
 
+## Task documents
+
+- [status](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/status.md)
+- [requests](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/requests.md)
+- [request_count](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/request_count.md)
+- [discover_movies](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/discover_movies.md)
+- [discover_tv](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/discover_tv.md)
+- [discover_trending](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/discover_trending.md)
+- [media](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/media.md)
+- [users](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/users.md)
+- [main_settings](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/main_settings.md)
+- [search](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/search.md)
+- [get_movie](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/get_movie.md)
+- [get_tv](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/get_tv.md)
+- [get_person](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/get_person.md)
+- [delete_request](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/delete_request.md)
+- [retry_request](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/retry_request.md)
+- [submit_request](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/submit_request.md)
+- [regenerate_api_key](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/seerr/regenerate_api_key.md)

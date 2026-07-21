@@ -79,3 +79,16 @@ search_wanted — Force a search for all wanted comics in Mylar3.
 refresh_comic (id) — Refresh (reload) a comic in Mylar3. — required: id
 ```
 
+## Task documents
+
+- [list_comics](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/list_comics.md)
+- [get_comic](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/get_comic.md)
+- [list_issues](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/list_issues.md)
+- [list_wanted](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/list_wanted.md)
+- [history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/history.md)
+- [logs](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/logs.md)
+- [search](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/search.md)
+- [add_comic](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/add_comic.md)
+- [queue_comic](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/queue_comic.md)
+- [search_wanted](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/search_wanted.md)
+- [refresh_comic](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/mylar/refresh_comic.md)

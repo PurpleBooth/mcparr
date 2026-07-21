@@ -81,3 +81,17 @@ refresh_author (name) — Refresh (reload) an author in LazyLibrarian. — requi
 restart — Restart the LazyLibrarian service.
 ```
 
+## Task documents
+
+- [list_authors](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/list_authors.md)
+- [list_books](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/list_books.md)
+- [list_wanted](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/list_wanted.md)
+- [list_magazines](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/list_magazines.md)
+- [version](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/version.md)
+- [stats](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/stats.md)
+- [search](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/search.md)
+- [add_author](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/add_author.md)
+- [queue_book](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/queue_book.md)
+- [search_wanted](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/search_wanted.md)
+- [refresh_author](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/refresh_author.md)
+- [restart](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/lazylibrarian/restart.md)

@@ -61,3 +61,10 @@ resume_torrent (hash) — Resume a paused torrent by its info hash. — required
 delete_torrent (hash) — Delete a torrent by its info hash. — required: hash
 ```
 
+## Task documents
+
+- [list_torrents](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/qbittorrent/list_torrents.md)
+- [add_torrent](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/qbittorrent/add_torrent.md)
+- [pause_torrent](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/qbittorrent/pause_torrent.md)
+- [resume_torrent](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/qbittorrent/resume_torrent.md)
+- [delete_torrent](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/qbittorrent/delete_torrent.md)

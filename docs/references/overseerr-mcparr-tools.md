@@ -96,3 +96,22 @@ submit_request (mediaType) — Submit a new media request. Requires mediaType ('
 regenerate_api_key — Regenerate the API key.
 ```
 
+## Task documents
+
+- [status](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/status.md)
+- [requests](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/requests.md)
+- [request_count](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/request_count.md)
+- [discover_movies](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/discover_movies.md)
+- [discover_tv](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/discover_tv.md)
+- [discover_trending](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/discover_trending.md)
+- [media](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/media.md)
+- [users](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/users.md)
+- [main_settings](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/main_settings.md)
+- [search](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/search.md)
+- [get_movie](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/get_movie.md)
+- [get_tv](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/get_tv.md)
+- [get_person](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/get_person.md)
+- [delete_request](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/delete_request.md)
+- [retry_request](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/retry_request.md)
+- [submit_request](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/submit_request.md)
+- [regenerate_api_key](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/overseerr/regenerate_api_key.md)

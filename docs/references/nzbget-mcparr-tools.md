@@ -79,3 +79,17 @@ resume_download — Resume all downloads in NZBGet.
 scan — Scan the NZB directory for new NZB files.
 ```
 
+## Task documents
+
+- [status](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/status.md)
+- [list_groups](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/list_groups.md)
+- [get_history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/get_history.md)
+- [load_log](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/load_log.md)
+- [get_config](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/get_config.md)
+- [append_nzb](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/append_nzb.md)
+- [pause_group](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/pause_group.md)
+- [resume_group](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/resume_group.md)
+- [delete_group](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/delete_group.md)
+- [pause_download](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/pause_download.md)
+- [resume_download](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/resume_download.md)
+- [scan](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/nzbget/scan.md)

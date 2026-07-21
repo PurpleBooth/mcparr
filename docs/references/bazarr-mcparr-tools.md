@@ -115,3 +115,29 @@ movie_action (radarrid) — Run an action on a movie in Bazarr (scan-disk, searc
 reset_providers — Reset all throttled subtitle providers in Bazarr.
 ```
 
+## Task documents
+
+- [list_episodes](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/list_episodes.md)
+- [list_movies](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/list_movies.md)
+- [list_series](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/list_series.md)
+- [wanted_episodes](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/wanted_episodes.md)
+- [wanted_movies](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/wanted_movies.md)
+- [episode_history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/episode_history.md)
+- [movie_history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/movie_history.md)
+- [system_status](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/system_status.md)
+- [languages](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/languages.md)
+- [language_profiles](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/language_profiles.md)
+- [providers](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/providers.md)
+- [history_stats](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/history_stats.md)
+- [system_health](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/system_health.md)
+- [system_jobs](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/system_jobs.md)
+- [badges](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/badges.md)
+- [search](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/search.md)
+- [system_releases](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/system_releases.md)
+- [download_episode_subtitle](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/download_episode_subtitle.md)
+- [download_movie_subtitle](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/download_movie_subtitle.md)
+- [delete_episode_subtitle](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/delete_episode_subtitle.md)
+- [delete_movie_subtitle](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/delete_movie_subtitle.md)
+- [series_action](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/series_action.md)
+- [movie_action](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/movie_action.md)
+- [reset_providers](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/bazarr/reset_providers.md)

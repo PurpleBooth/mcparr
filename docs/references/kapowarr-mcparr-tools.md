@@ -107,3 +107,26 @@ search_volume (id) — Trigger an auto-search task for a volume in Kapowarr. —
 regenerate_api_key — Regenerate the Kapowarr API key.
 ```
 
+## Task documents
+
+- [list_volumes](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/list_volumes.md)
+- [search_volumes](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/search_volumes.md)
+- [get_volume](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/get_volume.md)
+- [volume_stats](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/volume_stats.md)
+- [get_issue](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/get_issue.md)
+- [search_cv](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/search_cv.md)
+- [check_auth](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/check_auth.md)
+- [list_credentials](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/list_credentials.md)
+- [list_tasks](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/list_tasks.md)
+- [task_history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/task_history.md)
+- [task_planning](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/task_planning.md)
+- [about](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/about.md)
+- [root_folders](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/root_folders.md)
+- [activity_queue](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/activity_queue.md)
+- [activity_history](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/activity_history.md)
+- [blocklist](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/blocklist.md)
+- [add_volume](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/add_volume.md)
+- [delete_volume](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/delete_volume.md)
+- [refresh_volume](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/refresh_volume.md)
+- [search_volume](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/search_volume.md)
+- [regenerate_api_key](https://codeberg.org/PurpleBooth/mcparr/src/branch/main/docs/tasks/tools/kapowarr/regenerate_api_key.md)
