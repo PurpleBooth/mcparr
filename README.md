@@ -1,9 +1,9 @@
 # mcparr
 
 Model Context Protocol (MCP) servers for the media-management stack running
-in the cluster — `Sonarr`, `Radarr`, `Lidarr`, `LazyLibrarian`, `SABnzbd`,
-`qBittorrent`, `Prowlarr`, `Seerr`, `Overseerr`, `Readarr`, `Whisparr`, `Bazarr`,
-`Mylar`, `Kapowarr`, and `Nzbget`.
+in the cluster — Sonarr, Radarr, Lidarr, LazyLibrarian, SABnzbd,
+qBittorrent, Prowlarr, Seerr, Overseerr, Readarr, Whisparr, Bazarr,
+Mylar, Kapowarr, and Nzbget.
 
 No affiation with any of these projects.
 
@@ -28,7 +28,7 @@ target/debug/lidarr-mcparr --help
 
 ## Services
 
-| Binary          | Upstream         | `URL` env var             | `API` key env var             |
+| Binary          | Upstream         | URL env var             | API key env var             |
 |-----------------|------------------|---------------------------|-------------------------------|
 | `sonarr-mcparr`        | TV manager     | `SONARR_URL`              | `SONARR_API_KEY`              |
 | `radarr-mcparr`        | Film manager     | `RADARR_URL`              | `RADARR_API_KEY`              |
@@ -53,7 +53,7 @@ target/debug/lidarr-mcparr --help
 - [Add a server to an MCP client](docs/tasks/add-to-client.md) — connect to
   Claude Desktop, Cursor, Cline, or any stdio MCP client
 - [Authenticate with OIDC](docs/tasks/authenticate-oidc.md) — require JWT
-  bearer token validation against your identity provider's `JWKS` endpoint
+  bearer token validation against your identity provider's JWKS endpoint
 - [Authenticate with OAuth2](docs/tasks/authenticate-oauth2.md) — obtain a
   bearer token for upstreams behind an auth proxy
 - [Access modes](docs/tasks/run-read-only.md) — choose between `read-only`,
@@ -64,25 +64,25 @@ target/debug/lidarr-mcparr --help
 ### Tool examples
 
 - [list_series](docs/tasks/tool-list-series.md) — list monitored series from a
-  `Servarr`-family instance
+  Servarr-family instance
 - [system_status](docs/tasks/tool-system-status.md) — fetch system status from a
-  `Servarr`-family instance
+  Servarr-family instance
 - [list_torrents](docs/tasks/tool-list-torrents.md) — list torrents from
-  `qBittorrent`
+  qBittorrent
 - [queue_status](docs/tasks/tool-queue-status.md) — fetch the download queue
-  from `SABnzbd`
+  from SABnzbd
 - [status](docs/tasks/tool-overseerr-status.md) — fetch server status from an
-  `Overseerr` / `Seerr` instance
+  Overseerr / Seerr instance
 - [search](docs/tasks/tool-overseerr-search.md) — search for media by term on an
-  `Overseerr` / `Seerr` instance
+  Overseerr / Seerr instance
 - [status](docs/tasks/tool-seerr-status.md) — fetch server status from a
-  `Seerr` instance
+  Seerr instance
 - [search](docs/tasks/tool-seerr-search.md) — search for media by term on a
-  `Seerr` instance
+  Seerr instance
 - [list_books](docs/tasks/tool-lazylibrarian-books.md) — list all books from
-  `LazyLibrarian`
+  LazyLibrarian
 - [list_authors](docs/tasks/tool-lazylibrarian-authors.md) — list all authors
-  from `LazyLibrarian`
+  from LazyLibrarian
 
 ### References
 

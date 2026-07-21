@@ -1,10 +1,10 @@
 # Add an mcparr server to an MCP client
 
-> Task: connect a running `mcparr` binary to an `MCP` client so you can ask an
-> `LLM` about your media library.
+> Task: connect a running `mcparr` binary to an MCP client so you can ask an
+> LLM about your media library.
 
-`mcparr` servers speak `MCP` over `stdio`. You add them to an `MCP` client the
-same way you add any `stdio` `MCP` server: point the client at the binary and
+`mcparr` servers speak MCP over `stdio`. You add them to an MCP client the
+same way you add any `stdio` MCP server: point the client at the binary and
 pass the connection settings as environment variables or command-line flags.
 
 ## Build
@@ -61,7 +61,7 @@ Add entries to `~/.cursor/mcp.json`:
 
 ## Cline (VS Code)
 
-Add entries to the Cline `MCP` settings (`~/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`):
+Add entries to the Cline MCP settings (`~/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`):
 
 ```json,skip()
 {
@@ -80,8 +80,8 @@ Add entries to the Cline `MCP` settings (`~/.config/Code/User/globalStorage/saou
 
 ## Generic stdio client
 
-Any `MCP` client that supports `stdio` transport can launch a `mcparr` binary
-directly. The server reads `JSON-RPC` messages from stdin and writes responses
+Any MCP client that supports `stdio` transport can launch a `mcparr` binary
+directly. The server reads JSON-RPC messages from stdin and writes responses
 to stdout.
 
 ```shell,script(name="stdin-initialize")

@@ -1,10 +1,10 @@
 # Serve over HTTP or HTTPS
 
-> Task: run a `mcparr` server over `HTTP` or `HTTPS` instead of `stdio`.
+> Task: run a `mcparr` server over HTTP or HTTPS instead of `stdio`.
 
-By default each `mcparr` binary speaks `MCP` over `stdio`. When you need network
+By default each `mcparr` binary speaks MCP over `stdio`. When you need network
 access — for example, running the server in a container or cluster and
-connecting from a remote `MCP` client — switch to the `HTTP` or `HTTPS`
+connecting from a remote MCP client — switch to the HTTP or HTTPS
 transport.
 
 ## Build
@@ -35,14 +35,14 @@ sonarr-mcparr --help | grep -q -- '--tls-key'
 ## `--transport http` starts an HTTP server
 
 When `--transport http` is passed, the server listens on the given `--bind`
-address (default `127.0.0.1:0`) and serves the `MCP` Streamable `HTTP`
+address (default `127.0.0.1:0`) and serves the MCP Streamable HTTP
 transport at `/mcp`.
 
 ## `--transport https` starts an HTTPS server
 
-When `--transport https` is passed, the server wraps the `HTTP` transport in
-`TLS` using `rustls`. Both `--tls-cert` and `--tls-key` must be provided
-(pointing to `PEM`-encoded files).
+When `--transport https` is passed, the server wraps the HTTP transport in
+TLS using `rustls`. Both `--tls-cert` and `--tls-key` must be provided
+(pointing to PEM-encoded files).
 
 ## Environment variables
 

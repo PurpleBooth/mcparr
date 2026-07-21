@@ -5,14 +5,14 @@
 ## Intention
 
 `mcparr` is a set of [Model Context Protocol](https://modelcontextprotocol.io)
-(MCP) servers for the `*arr` media-management stack — `Sonarr`, `Radarr`,
-`Lidarr`, `LazyLibrarian`, `SABnzbd`, `qBittorrent`, `Prowlarr`, `Overseerr`,
-`Readarr`, `Whisparr`, `Bazarr`, `Mylar`, `Kapowarr`, and `Nzbget`. One
+(MCP) servers for the *arr media-management stack — Sonarr, Radarr,
+Lidarr, LazyLibrarian, SABnzbd, qBittorrent, Prowlarr, Overseerr,
+Readarr, Whisparr, Bazarr, Mylar, Kapowarr, and Nzbget. One
 codebase, one binary per service.
 
 ### Why it exists
 
-The `*arr` web UIs are complex and inconsistent across services. When
+The *arr web UIs are complex and inconsistent across services. When
 something goes wrong — a download stalled, a series disappeared from the
 library, the queue is backing up — the operator has to log into several
 dashboards, navigate different menu structures, and piece together what
@@ -26,7 +26,7 @@ the API translation, authentication, and permission enforcement.
 
 ### Design stance
 
-Existing MCP servers for the `*arr` stack are mostly `Python`/`FastMCP`
+Existing MCP servers for the *arr stack are mostly Python/FastMCP
 projects that focus on write operations (adding media, managing torrents) and
 require a runtime dependency tree. `mcparr` takes the opposite stance on every
 axis:
@@ -250,7 +250,7 @@ cosign signing on every push.
 [not-another-openapi-proxy](https://codeberg.org/PurpleBooth/not-another-openapi-proxy)
 when additional API-traffic validation is desired. The proxy validates HTTP
 requests/responses against the upstream OpenAPI spec before they reach the
-`*arr` service, catching malformed requests at the network boundary. The OAuth2
+*arr service, catching malformed requests at the network boundary. The OAuth2
 support in `mcparr-client` (`TokenManager`) obtains bearer tokens for upstreams
 behind such an auth proxy, so the proxy can enforce authentication while mcparr
 handles the MCP protocol translation.

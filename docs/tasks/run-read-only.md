@@ -1,6 +1,6 @@
 # Access modes
 
-> Task: choose what the `MCP` server is allowed to do to the upstream service.
+> Task: choose what the MCP server is allowed to do to the upstream service.
 
 Three access modes control which tools the server will dispatch:
 
@@ -42,7 +42,7 @@ sonarr-mcparr --help | grep -q -- '--mode'
 
 ## Read-only mode
 
-The most restrictive mode. Only query tools are dispatched — the `LLM` can ask
+The most restrictive mode. Only query tools are dispatched — the LLM can ask
 "What series do I have?" or "Is the download queue empty?" but cannot add,
 remove, or change anything.
 
@@ -52,9 +52,9 @@ sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode read-only
 
 ## Media-management mode
 
-The recommended mode for day-to-day use. The `LLM` can add series, check
+The recommended mode for day-to-day use. The LLM can add series, check
 download status, and manage media — but cannot change application settings,
-restart the service, or rotate `API` keys.
+restart the service, or rotate API keys.
 
 ```text,skip()
 sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode media-management
@@ -63,7 +63,7 @@ sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode media-managemen
 ## Full access mode
 
 The default. All tools are available, including settings changes. Use this only
-when you trust the `LLM` or are running locally.
+when you trust the LLM or are running locally.
 
 ```text,skip()
 sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode full
@@ -71,7 +71,7 @@ sonarr-mcparr --url http://sonarr:8989 --api-key your-key --mode full
 
 ## What happens when a blocked tool is called
 
-The server returns a tool-level error visible to the `LLM`:
+The server returns a tool-level error visible to the LLM:
 
 ```text,skip()
 server is in MediaManagement mode and tool 'restart_service' is categorized as Settings
@@ -81,7 +81,7 @@ The tool handler is never invoked, so no request reaches the upstream.
 
 ## Composing with other modes
 
-Access mode composes with `OIDC` auth, `OAuth2` upstream auth, and the
+Access mode composes with OIDC auth, OAuth2 upstream auth, and the
 transport selection. All are independent:
 
 ```text,skip()

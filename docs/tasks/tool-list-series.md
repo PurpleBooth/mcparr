@@ -1,10 +1,10 @@
 # list_series
 
-> Task: list all monitored series from a `Servarr`-family instance (`Sonarr`,
-> `Radarr`, `Lidarr`, `LazyLibrarian`, `Prowlarr`).
+> Task: list all monitored series from a Servarr-family instance (Sonarr,
+> Radarr, Lidarr, LazyLibrarian, Prowlarr).
 
 The `list_series` tool calls `GET /api/v3/series` on the upstream and returns
-the series list as `JSON` text content.
+the series list as JSON text content.
 
 ## Build
 
@@ -41,7 +41,7 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 ## Calling the tool returns series data
 
 The `tools/call` request invokes the tool and returns the upstream's series
-list as `JSON` text content. The response includes `"content"` and the tool
+list as JSON text content. The response includes `"content"` and the tool
 name in the result.
 
 ```shell,script(name="sonarr-call-list-series")

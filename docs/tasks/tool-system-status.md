@@ -1,10 +1,10 @@
 # system_status
 
-> Task: fetch system status (version, app name) from a `Servarr`-family
-> instance (`Sonarr`, `Radarr`, `Lidarr`, `LazyLibrarian`, `Prowlarr`).
+> Task: fetch system status (version, app name) from a Servarr-family
+> instance (Sonarr, Radarr, Lidarr, LazyLibrarian, Prowlarr).
 
 The `system_status` tool calls `GET /api/v3/system/status` on the upstream and
-returns the status object as `JSON` text content.
+returns the status object as JSON text content.
 
 ## Build
 

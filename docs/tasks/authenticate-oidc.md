@@ -1,17 +1,17 @@
 # Authenticate with OIDC
 
-> Task: require `MCP` clients to present a valid `JWT` bearer token, verified
-> against your identity provider's `JWKS` endpoint.
+> Task: require MCP clients to present a valid JWT bearer token, verified
+> against your identity provider's JWKS endpoint.
 
 When your `mcparr` server is exposed beyond a single trusted machine — for
 example, running as a shared service in a cluster — you can require clients to
-authenticate with an `OIDC` token. The server validates the token's signature
-against the `JWKS` endpoint, checks the `iss` and `aud` claims, and rejects the
-`MCP` `initialize` handshake if the token is missing, expired, or signed by an
+authenticate with an OIDC token. The server validates the token's signature
+against the JWKS endpoint, checks the `iss` and `aud` claims, and rejects the
+MCP `initialize` handshake if the token is missing, expired, or signed by an
 untrusted key.
 
-This works with any `OIDC`-compatible identity provider: `Authentik`, `Keycloak`,
-`Dex`, `Authelia`, `Zitadel`, etc.
+This works with any OIDC-compatible identity provider: Authentik, Keycloak,
+Dex, Authelia, Zitadel, etc.
 
 ## Build
 
@@ -47,7 +47,7 @@ sonarr-mcparr --help | grep -q -- '--jwt-audience'
 
 ## How the client authenticates
 
-The `MCP` client must include the bearer token in the `initialize` request's
+The MCP client must include the bearer token in the `initialize` request's
 `_meta.authorization` field:
 
 ```json,skip()
@@ -74,24 +74,24 @@ the server rejects the `initialize` request with an `invalid_params` error.
 
 The server rejects the handshake with a descriptive error. See
 [Error reference and troubleshooting](../references/troubleshooting.md) for the
-full list of `OIDC` error conditions and how to fix them.
+full list of OIDC error conditions and how to fix them.
 
 ## `stdio` transport is exempt
 
-Authentication is only enforced on the `HTTP` and `HTTPS` transports. When the
+Authentication is only enforced on the HTTP and HTTPS transports. When the
 transport is `stdio` (the default), the server skips all authenticator
 configuration entirely — even if `--jwks-url`, `--jwt-issuer`, `MCP_TOKEN_HEADER`,
 or any other auth-related flag/env var is set.
 
-This is intentional and follows the `MCP` security model: `stdio` access is
+This is intentional and follows the MCP security model: `stdio` access is
 controlled by the operating system (process ownership), so requiring credentials
 would add no security and would risk exposing them (e.g. in process listings or
-child-process environments). If you need authentication, use the `HTTP` or
-`HTTPS` transport.
+child-process environments). If you need authentication, use the HTTP or
+HTTPS transport.
 
 ## Composing with read-only mode
 
-`OIDC` auth and `--read-only` are independent. You can require both a valid
+OIDC auth and `--read-only` are independent. You can require both a valid
 token and read-only access:
 
 ```text,skip()

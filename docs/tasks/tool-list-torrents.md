@@ -1,10 +1,10 @@
 # list_torrents
 
-> Task: list the current torrent queue from a `qBittorrent` instance.
+> Task: list the current torrent queue from a qBittorrent instance.
 
-The `list_torrents` tool authenticates with the upstream `qBittorrent` instance
+The `list_torrents` tool authenticates with the upstream qBittorrent instance
 (using the configured username and password), then calls
-`GET /api/v2/torrents/info` and returns the torrent list as `JSON` text content.
+`GET /api/v2/torrents/info` and returns the torrent list as JSON text content.
 
 ## Build
 
@@ -22,7 +22,7 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 
 ## Calling the tool returns torrent data
 
-The `tools/call` request invokes the tool. The server logs in to `qBittorrent`
+The `tools/call` request invokes the tool. The server logs in to qBittorrent
 automatically, then fetches the torrent list.
 
 ```shell,script(name="qbittorrent-call-list-torrents")

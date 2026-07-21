@@ -1,9 +1,9 @@
 # list_authors
 
-> Task: list all authors tracked by the `LazyLibrarian` instance.
+> Task: list all authors tracked by the LazyLibrarian instance.
 
 The `list_authors` tool calls `GET /api?apikey=<key>&cmd=getIndex` on the
-upstream `LazyLibrarian` instance and returns the author list as `JSON` text
+upstream LazyLibrarian instance and returns the author list as JSON text
 content.
 
 ## Build

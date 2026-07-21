@@ -1,9 +1,9 @@
 # status
 
-> Task: fetch server status (version, app name) from a `Seerr` instance.
+> Task: fetch server status (version, app name) from a Seerr instance.
 
 The `status` tool calls `GET /api/v1/status` on the upstream and returns the
-status object as `JSON` text content.
+status object as JSON text content.
 
 ## Build
 

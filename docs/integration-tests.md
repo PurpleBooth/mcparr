@@ -14,7 +14,7 @@ integration scenarios:
 ## Setup: Install not-another-openapi-proxy
 
 The proxy binary is built from source and installed to a local directory so it
-is available on `PATH` for the rest of the tests.
+is available on PATH for the rest of the tests.
 
 ```shell,script(name="install-proxy",expected_exit_code=0)
 cargo install --git https://codeberg.org/PurpleBooth/not-another-openapi-proxy.git --root target/proxy-install not-another-openapi-proxy

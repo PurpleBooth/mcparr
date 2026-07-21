@@ -1,9 +1,9 @@
 # queue_status
 
-> Task: fetch the download queue from a `SABnzbd` instance.
+> Task: fetch the download queue from a SABnzbd instance.
 
 The `queue_status` tool calls `GET /api?mode=queue&output=json` on the upstream
-`SABnzbd` instance and returns the queue as `JSON` text content.
+SABnzbd instance and returns the queue as JSON text content.
 
 ## Build
 

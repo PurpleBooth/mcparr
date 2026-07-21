@@ -52,7 +52,7 @@ Error: mcparr::config::missing_api_key
 **Causes:**
 - The env var is set but empty
 - The flag was passed with an empty string (`--api-key ""`)
-- For `qBittorrent`, the `--username` or `--password` is blank
+- For qBittorrent, the `--username` or `--password` is blank
 
 **Fix:** set the API key to the value shown in the upstream service's settings
 page (Settings → General → Security in Sonarr/Radarr/Lidarr/Prowlarr, or
@@ -75,16 +75,16 @@ Error: mcparr::client::http
 
 **Causes:**
 - The upstream service is down or restarting
-- The `URL` points at the wrong port or hostname
+- The URL points at the wrong port or hostname
 - A network policy or firewall is blocking the connection
-- `DNS` resolution failed (common with short service names vs. FQDN)
+- DNS resolution failed (common with short service names vs. FQDN)
 
 **Fix:**
 - Verify the service is running: `kubectl get pods -n media | grep sonarr`
 - Verify connectivity from the server: `curl -sf http://sonarr:8989/api/v3/system/status`
-- If using `Kubernetes` service names, use the cluster-internal FQDN:
+- If using Kubernetes service names, use the cluster-internal FQDN:
   `http://sonarr.media.svc.cluster.local:8989`
-- Check `NetworkPolicy` rules if the server runs in a different namespace
+- Check NetworkPolicy rules if the server runs in a different namespace
 
 ### Authentication failure
 
@@ -99,13 +99,13 @@ Error: mcparr::client::bad_status
 
 **Causes:**
 - The API key was rotated and the env var wasn't updated
-- The `qBittorrent` username/password changed
+- The qBittorrent username/password changed
 - The upstream service was reinstalled, generating a new API key
 
 **Fix:**
-- For `Servarr` services: Settings → General → Security → copy the API Key
-- For `SABnzbd`: Config → General → API Key → copy the full key
-- For `qBittorrent`: Tools → Options → Web UI → verify username and password
+- For Servarr services: Settings → General → Security → copy the API Key
+- For SABnzbd: Config → General → API Key → copy the full key
+- For qBittorrent: Tools → Options → Web UI → verify username and password
 - Restart the MCP server with the updated credentials
 
 ### Not authenticated (qBittorrent only)
@@ -121,11 +121,11 @@ Error: mcparr::client::not_authenticated
 
 **Causes:** this should never surface to an MCP client because
 `QbittorrentTools` calls `login()` automatically before each `list_torrents`
-call. If you see this error, it means the `qBittorrent` `Web API` rejected the
+call. If you see this error, it means the qBittorrent Web API rejected the
 login and the subsequent `torrents/info` call was attempted without a session.
 
-**Fix:** verify the `qBittorrent` username and password are correct, and that
-the `Web API` is enabled under Tools → Options → Web UI.
+**Fix:** verify the qBittorrent username and password are correct, and that
+the Web API is enabled under Tools → Options → Web UI.
 
 ### Read-only mode rejection
 
@@ -141,7 +141,7 @@ CallToolResult {
 ```
 
 **Causes:** the server was started with `--read-only` (or
-`<SERVICE>_READ_ONLY=true`) and the `MCP` client attempted to call a tool that
+`<SERVICE>_READ_ONLY=true`) and the MCP client attempted to call a tool that
 is not annotated with `read_only_hint: true`.
 
 **Fix:** either remove the `--read-only` flag, or only call tools that are
@@ -149,8 +149,8 @@ marked read-only in the `tools/list` response.
 
 ### OAuth2 authentication failures
 
-When the upstream service sits behind an `OAuth2` auth proxy (e.g. `OAuth2
-Proxy`, `Authentik`, `Keycloak`, `Traefik Forward Auth`), the `MCP` server can
+When the upstream service sits behind an OAuth2 auth proxy (e.g. `OAuth2
+Proxy`, Authentik, Keycloak, Traefik Forward Auth), the MCP server can
 be configured to obtain a bearer token using the `client_credentials` grant.
 The `--oauth-token-url`, `--oauth-client-id`, and `--oauth-client-secret` flags
 (or their `<SERVICE>_OAUTH_*` env var equivalents) must all be set together.
@@ -168,7 +168,7 @@ Error: mcparr::oauth::transport
 **Causes:**
 - The auth service is down or restarting
 - The `--oauth-token-url` points at the wrong endpoint
-- `DNS` resolution failed for the auth service hostname
+- DNS resolution failed for the auth service hostname
 
 **Fix:** verify the auth service is running and the token endpoint URL is
 correct. Test with `curl`:
@@ -200,7 +200,7 @@ ensure the client has the `client_credentials` grant type enabled.
 ### OIDC / JWKS token validation failures
 
 When the server is configured with `--jwks-url`, `--jwt-issuer`, and
-`--jwt-audience`, clients must present a valid `JWT` bearer token in the
+`--jwt-audience`, clients must present a valid JWT bearer token in the
 `initialize` request's `_meta.authorization` field.
 
 #### Missing token
@@ -214,7 +214,7 @@ Error: mcparr::auth::missing_token
   help: set the _meta.authorization field in the initialize request to 'Bearer <token>'
 ```
 
-**Fix:** configure the `MCP` client to pass a token in the `initialize`
+**Fix:** configure the MCP client to pass a token in the `initialize`
 metadata.
 
 #### JWKS endpoint unreachable
@@ -228,7 +228,7 @@ Error: mcparr::auth::jwks_fetch
 
 **Causes:** the identity provider is down, or the `--jwks-url` is wrong.
 
-**Fix:** verify the `JWKS` endpoint with `curl`:
+**Fix:** verify the JWKS endpoint with `curl`:
 
 ```shell,skip()
 curl -sf https://idp.example.com/jwks | jq '.keys[0].kid'
@@ -256,7 +256,7 @@ Error: mcparr::auth::issuer_mismatch
 ```
 
 **Fix:** ensure the `--jwt-issuer` and `--jwt-audience` flags match the values
-configured in your identity provider for this `MCP` server's client.
+configured in your identity provider for this MCP server's client.
 
 ### Schema generation failures
 
@@ -272,7 +272,7 @@ Error: mcparr_dev_schema_gen::fetch
   help: check network connectivity and that the URL is reachable
 ```
 
-**Fix:** verify internet access and that `GitHub` is reachable from the build
+**Fix:** verify internet access and that GitHub is reachable from the build
 host.
 
 #### Malformed $ref
@@ -284,7 +284,7 @@ Error: mcparr_dev_schema_gen::malformed_ref
   help: the upstream OpenAPI spec may have changed; re-download and retry
 ```
 
-**Causes:** the upstream `OpenAPI` spec was updated and references a component
+**Causes:** the upstream OpenAPI spec was updated and references a component
 that does not exist (upstream bug), or the spec was only partially downloaded.
 
 **Fix:** re-download the spec. If the error persists, the upstream spec is

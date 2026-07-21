@@ -1,9 +1,9 @@
 # list_books
 
-> Task: list all books in the `LazyLibrarian` database.
+> Task: list all books in the LazyLibrarian database.
 
 The `list_books` tool calls `GET /api?apikey=<key>&cmd=getAllBooks` on the
-upstream `LazyLibrarian` instance and returns the book list as `JSON` text
+upstream LazyLibrarian instance and returns the book list as JSON text
 content.
 
 ## Build
