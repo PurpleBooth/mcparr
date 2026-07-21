@@ -17,12 +17,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout repository
-        uses: https://codeberg.org/Codeberg-CI/actions_checkout@v4
+        uses: https://code.forgejo.org/actions/checkout@v4
 
       - name: Set up docker buildx
-        uses: https://codeberg.org/Codeberg-CI/actions_docker_buildx@v2
-        with:
-          setup-buildx: true
+        uses: https://github.com/docker/setup-buildx-action@v2
 
       - name: Login to Harbor registry
         env:
@@ -44,40 +42,4 @@ jobs:
           docker tag ${{ secrets.HARBOR_HOST }}/mcparr:${IMAGE_TAG} ${{ secrets.HARBOR_HOST }}/mcparr:latest
           docker push ${{ secrets.HARBOR_HOST }}/mcparr:latest
 
-      - name: Trigger K8s rollout
-        env:
-          KUBECONFIG: ${{ secrets.KUBECONFIG_DATA }}
-        run: |
-          echo "$KUBECONFIG" | base64 -d > /tmp/kubeconfig
-          export KUBECONFIG=/tmp/kubeconfig
-          kubectl rollout restart deployment/mcparr -n hermes-agent-83f5f053 || true
-          kubectl rollout status deployment/mcparr -n hermes-agent-83f5f053 --timeout=300s
 
-      - name: Health check
-        env:
-          KUBECONFIG: ${{ secrets.KUBECONFIG_DATA }}
-        run: |
-          echo "$KUBECONFIG" | base64 -d > /tmp/kubeconfig
-          export KUBECONFIG=/tmp/kubeconfig
-          kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=mcparr \
-            -n hermes-agent-83f5f053 --timeout=180s
-
-      - name: Rollback on failure
-        if: failure()
-        env:
-          KUBECONFIG: ${{ secrets.KUBECONFIG_DATA }}
-        run: |
-          echo "$KUBECONFIG" | base64 -d > /tmp/kubeconfig
-          export KUBECONFIG=/tmp/kubeconfig
-          kubectl rollout undo deployment/mcparr -n hermes-agent-83f5f053
-
-      - name: Notify Telegram
-        if: always()
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          STATUS="${{ job.status }}"
-          MESSAGE="mcparr CD: ${STATUS} - commit ${{ github.sha }}"
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${TELEGRAM_CHAT_ID}" -d "text=${MESSAGE}"
