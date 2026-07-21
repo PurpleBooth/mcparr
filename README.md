@@ -63,26 +63,11 @@ target/debug/lidarr-mcparr --help
 
 ### Tool examples
 
-- [list_series](docs/tasks/tool-list-series.md) — list monitored series from a
-  Servarr-family instance
-- [system_status](docs/tasks/tool-system-status.md) — fetch system status from a
-  Servarr-family instance
-- [list_torrents](docs/tasks/tool-list-torrents.md) — list torrents from
-  qBittorrent
-- [queue_status](docs/tasks/tool-queue-status.md) — fetch the download queue
-  from SABnzbd
-- [status](docs/tasks/tool-overseerr-status.md) — fetch server status from an
-  Overseerr / Seerr instance
-- [search](docs/tasks/tool-overseerr-search.md) — search for media by term on an
-  Overseerr / Seerr instance
-- [status](docs/tasks/tool-seerr-status.md) — fetch server status from a
-  Seerr instance
-- [search](docs/tasks/tool-seerr-search.md) — search for media by term on a
-  Seerr instance
-- [list_books](docs/tasks/tool-lazylibrarian-books.md) — list all books from
-  LazyLibrarian
-- [list_authors](docs/tasks/tool-lazylibrarian-authors.md) — list all authors
-  from LazyLibrarian
+One task doc per tool, per application, under
+[`docs/tasks/tools/`](docs/tasks/tools/) — a subfolder per service
+(`sonarr/`, `radarr/`, …, `nzbget/`). The full tool catalogue for each
+service, with arguments and access modes, lives in the per-service
+reference pages below.
 
 ### References
 
