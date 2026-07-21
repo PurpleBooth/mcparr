@@ -48,7 +48,7 @@ target/debug/lidarr-mcparr --help
 
 ## Documentation
 
-Tutorials
+### Tutorials
 
 - [Add a server to an MCP client](docs/tasks/add-to-client.md) — connect to
   Claude Desktop, Cursor, Cline, or any stdio MCP client
