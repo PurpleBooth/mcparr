@@ -86,55 +86,24 @@ target/debug/lidarr-mcparr --help
 
 ### References
 
-- Tool references — the tools each binary exposes, verified against the
-  binary's own `tools/list` response:
-  [bazarr](docs/references/bazarr-mcparr-tools.md),
-  [kapowarr](docs/references/kapowarr-mcparr-tools.md),
-  [lazylibrarian](docs/references/lazylibrarian-mcparr-tools.md),
-  [lidarr](docs/references/lidarr-mcparr-tools.md),
-  [mylar](docs/references/mylar-mcparr-tools.md),
-  [nzbget](docs/references/nzbget-mcparr-tools.md),
-  [overseerr](docs/references/overseerr-mcparr-tools.md),
-  [prowlarr](docs/references/prowlarr-mcparr-tools.md),
-  [qbittorrent](docs/references/qbittorrent-mcparr-tools.md),
-  [radarr](docs/references/radarr-mcparr-tools.md),
-  [readarr](docs/references/readarr-mcparr-tools.md),
-  [sabnzbd](docs/references/sabnzbd-mcparr-tools.md),
-  [seerr](docs/references/seerr-mcparr-tools.md),
-  [sonarr](docs/references/sonarr-mcparr-tools.md),
-  [whisparr](docs/references/whisparr-mcparr-tools.md)
-- Binary references — per-binary usage, flags, and environment variables:
-  [bazarr](docs/references/bazarr-mcparr-binary.md),
-  [kapowarr](docs/references/kapowarr-mcparr-binary.md),
-  [lazylibrarian](docs/references/lazylibrarian-mcparr-binary.md),
-  [lidarr](docs/references/lidarr-mcparr-binary.md),
-  [mylar](docs/references/mylar-mcparr-binary.md),
-  [nzbget](docs/references/nzbget-mcparr-binary.md),
-  [overseerr](docs/references/overseerr-mcparr-binary.md),
-  [prowlarr](docs/references/prowlarr-mcparr-binary.md),
-  [qbittorrent](docs/references/qbittorrent-mcparr-binary.md),
-  [radarr](docs/references/radarr-mcparr-binary.md),
-  [readarr](docs/references/readarr-mcparr-binary.md),
-  [sabnzbd](docs/references/sabnzbd-mcparr-binary.md),
-  [seerr](docs/references/seerr-mcparr-binary.md),
-  [sonarr](docs/references/sonarr-mcparr-binary.md),
-  [whisparr](docs/references/whisparr-mcparr-binary.md)
-- Error references — how each binary reports config errors as diagnostics:
-  [bazarr](docs/references/bazarr-mcparr-errors.md),
-  [kapowarr](docs/references/kapowarr-mcparr-errors.md),
-  [lazylibrarian](docs/references/lazylibrarian-mcparr-errors.md),
-  [lidarr](docs/references/lidarr-mcparr-errors.md),
-  [mylar](docs/references/mylar-mcparr-errors.md),
-  [nzbget](docs/references/nzbget-mcparr-errors.md),
-  [overseerr](docs/references/overseerr-mcparr-errors.md),
-  [prowlarr](docs/references/prowlarr-mcparr-errors.md),
-  [qbittorrent](docs/references/qbittorrent-mcparr-errors.md),
-  [radarr](docs/references/radarr-mcparr-errors.md),
-  [readarr](docs/references/readarr-mcparr-errors.md),
-  [sabnzbd](docs/references/sabnzbd-mcparr-errors.md),
-  [seerr](docs/references/seerr-mcparr-errors.md),
-  [sonarr](docs/references/sonarr-mcparr-errors.md),
-  [whisparr](docs/references/whisparr-mcparr-errors.md)
+Per-service reference pages for every mcparr server — tool catalogue, binary
+usage, and error diagnostics:
+
+- **bazarr** — [tools](docs/references/bazarr-mcparr-tools.md) · [binary](docs/references/bazarr-mcparr-binary.md) · [errors](docs/references/bazarr-mcparr-errors.md)
+- **kapowarr** — [tools](docs/references/kapowarr-mcparr-tools.md) · [binary](docs/references/kapowarr-mcparr-binary.md) · [errors](docs/references/kapowarr-mcparr-errors.md)
+- **lazylibrarian** — [tools](docs/references/lazylibrarian-mcparr-tools.md) · [binary](docs/references/lazylibrarian-mcparr-binary.md) · [errors](docs/references/lazylibrarian-mcparr-errors.md)
+- **lidarr** — [tools](docs/references/lidarr-mcparr-tools.md) · [binary](docs/references/lidarr-mcparr-binary.md) · [errors](docs/references/lidarr-mcparr-errors.md)
+- **mylar** — [tools](docs/references/mylar-mcparr-tools.md) · [binary](docs/references/mylar-mcparr-binary.md) · [errors](docs/references/mylar-mcparr-errors.md)
+- **nzbget** — [tools](docs/references/nzbget-mcparr-tools.md) · [binary](docs/references/nzbget-mcparr-binary.md) · [errors](docs/references/nzbget-mcparr-errors.md)
+- **overseerr** — [tools](docs/references/overseerr-mcparr-tools.md) · [binary](docs/references/overseerr-mcparr-binary.md) · [errors](docs/references/overseerr-mcparr-errors.md)
+- **prowlarr** — [tools](docs/references/prowlarr-mcparr-tools.md) · [binary](docs/references/prowlarr-mcparr-binary.md) · [errors](docs/references/prowlarr-mcparr-errors.md)
+- **qbittorrent** — [tools](docs/references/qbittorrent-mcparr-tools.md) · [binary](docs/references/qbittorrent-mcparr-binary.md) · [errors](docs/references/qbittorrent-mcparr-errors.md)
+- **radarr** — [tools](docs/references/radarr-mcparr-tools.md) · [binary](docs/references/radarr-mcparr-binary.md) · [errors](docs/references/radarr-mcparr-errors.md)
+- **readarr** — [tools](docs/references/readarr-mcparr-tools.md) · [binary](docs/references/readarr-mcparr-binary.md) · [errors](docs/references/readarr-mcparr-errors.md)
+- **sabnzbd** — [tools](docs/references/sabnzbd-mcparr-tools.md) · [binary](docs/references/sabnzbd-mcparr-binary.md) · [errors](docs/references/sabnzbd-mcparr-errors.md)
+- **seerr** — [tools](docs/references/seerr-mcparr-tools.md) · [binary](docs/references/seerr-mcparr-binary.md) · [errors](docs/references/seerr-mcparr-errors.md)
+- **sonarr** — [tools](docs/references/sonarr-mcparr-tools.md) · [binary](docs/references/sonarr-mcparr-binary.md) · [errors](docs/references/sonarr-mcparr-errors.md)
+- **whisparr** — [tools](docs/references/whisparr-mcparr-tools.md) · [binary](docs/references/whisparr-mcparr-binary.md) · [errors](docs/references/whisparr-mcparr-errors.md)
 - [Troubleshooting](docs/references/troubleshooting.md) — every error condition,
   its cause, and how to fix it
 
