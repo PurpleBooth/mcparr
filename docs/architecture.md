@@ -47,17 +47,19 @@ graph TB
         LLM["LLM / Agent<br/>Claude Desktop, Cursor, Cline"]
     end
 
-    subgraph Server["mcparr binary (e.g. lidarr)"]
-        CLI["CLI + Config Validation<br/>mcparr-config"]
+    subgraph Server["mcparr binary (e.g. sonarr)"]
+        BIN["Shared Binary Framework<br/>mcparr-bin<br/>CLI parse · config validate · build server · select transport"]
+        SVC["Thin Service Binary<br/>sonarr / radarr / lidarr / …<br/>ServiceConfig + tool factory"]
+        CFG["Config Validation<br/>mcparr-config"]
         TRANS["Transport Layer<br/>mcparr-transport<br/>stdio · HTTP · HTTPS"]
         AUTH["Auth Chain<br/>mcparr-auth<br/>OIDC/JWKS · static token · issuer"]
         MCP["MCP Server Core<br/>mcparr-server<br/>access-mode gate + dispatch"]
-        TOOLS["Tool Handler<br/>mcparr-tools<br/>ServarrTools, QbittorrentTools, ..."]
-        CLIENT["Typed HTTP Client<br/>mcparr-client<br/>ServarrClient, QbittorrentClient, ..."]
+        TOOLS["Tool Handler<br/>mcparr-tools<br/>ServarrTools, QbittorrentTools, …"]
+        CLIENT["Typed HTTP Client<br/>mcparr-client<br/>ServarrClient, QbittorrentClient, …"]
     end
 
     subgraph Upstream["Upstream Service"]
-        API["REST API<br/>e.g. Lidarr :8686"]
+        API["REST API<br/>e.g. Sonarr :8989"]
     end
 
     subgraph SchemaGen["Build-time"]
@@ -66,15 +68,21 @@ graph TB
         FIXTURES["JSON Schema fixtures<br/>(tests/schemas/)"]
     end
 
-    subgraph Test["Test-time"]
+    subgraph Test["Test & docs time"]
         MOCK["mcparr-dev-mock<br/>in-process HTTP server"]
+        LISTTOOLS["mcparr-dev-list-tools<br/>formats tools/list for docs"]
+        BAZHELP["bazarr-docs-helper<br/>scrapes Bazarr API docs"]
     end
+
+    SVC -->|"run_service()"| BIN
+    BIN --> CFG
+    BIN -->|"build McpServer + auth"| MCP
+    BIN -->|"serve()"| TRANS
 
     LLM -->|"JSON-RPC over<br/>stdio / HTTP"| TRANS
     TRANS --> MCP
     MCP -->|"initialize handshake"| AUTH
     MCP -->|"tools/call"| TOOLS
-    CLI --> TRANS
     TOOLS --> CLIENT
     CLIENT -->|"HTTP + API key<br/>+ optional OAuth2"| API
 
@@ -83,6 +91,8 @@ graph TB
     FIXTURES --> MOCK
     MOCK -.->|"integration tests"| CLIENT
     MOCK -.->|"integration tests"| TOOLS
+    LISTTOOLS -.->|"docs verified output"| SVC
+    BAZHELP -.->|"API spec"| SG
 
     style Server fill:#1a1a2e,stroke:#e94560,color:#eee
     style Upstream fill:#16213e,stroke:#0f3460,color:#eee
