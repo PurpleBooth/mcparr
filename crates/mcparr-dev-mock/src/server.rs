@@ -51,7 +51,23 @@ impl MockServer {
     /// Returns [`MockServerError::BindFailed`] when the `TCP` listener cannot be
     /// bound.
     pub async fn start(api_key: &str) -> Result<Self, MockServerError> {
-        let listener = TcpListener::bind("127.0.0.1:0").await?;
+        Self::start_on_port(api_key, 0).await
+    }
+
+    /// Start a mock server bound to `127.0.0.1:port`.
+    ///
+    /// Pass `0` to let the operating system choose an ephemeral port (matching
+    /// [`MockServer::start`]). A fixed port is used by the standalone
+    /// `mcparr-dev-mock-server` binary so specdown acceptance tests can wait on
+    /// a known port via `ready_when`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MockServerError::BindFailed`] when the `TCP` listener cannot be
+    /// bound.
+    pub async fn start_on_port(api_key: &str, port: u16) -> Result<Self, MockServerError> {
+        let bind_addr = format!("127.0.0.1:{port}");
+        let listener = TcpListener::bind(bind_addr).await?;
         let addr = listener.local_addr()?;
         let state = SharedState::new(api_key);
 

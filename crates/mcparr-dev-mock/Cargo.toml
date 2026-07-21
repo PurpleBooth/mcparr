@@ -10,9 +10,14 @@ description = "Dev-only in-process mock HTTP servers for mcparr integration test
 keywords = ["mcp", "model-context-protocol", "mock", "test"]
 categories = ["development-tools::testing"]
 
+[[bin]]
+name = "mcparr-dev-mock-server"
+path = "src/bin/mock-server.rs"
+
 [dependencies]
 axum.workspace = true
 base64.workspace = true
+clap.workspace = true
 miette.workspace = true
 serde.workspace = true
 serde_json.workspace = true

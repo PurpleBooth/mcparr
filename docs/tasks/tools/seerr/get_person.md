@@ -1,3 +1,28 @@
 # get_person
 
-Stub. Fetch details for a person by TMDB ID from the Seerr instance.
+`get_person` fetch details for a person by their tmdb id. It takes a required `personId` argument.
+
+## What it returns
+
+Start a mock Seerr upstream:
+
+```shell,background(name="seerr-mock",ready_when="port:19592",timeout_secs=15)
+mcparr-dev-mock-server --port 19592 --api-key test-key
+```
+
+Then call the tool through the binary, pointing it at the mock:
+
+```shell,script(name="seerr-get-person",expected_exit_code=0)
+SEERR_URL=http://127.0.0.1:19592 SEERR_API_KEY=test-key \
+    seerr-mcparr call get_person --arg personId=1
+```
+
+The mock returns a deterministic response, which the tool serialises as
+pretty-printed JSON:
+
+```text,verify(script_name="seerr-get-person",stream=stdout)
+{
+  "id": 1,
+  "name": "Test Person"
+}
+```

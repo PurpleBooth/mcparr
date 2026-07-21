@@ -5,12 +5,14 @@ default: fmt lint test specdown
 fmt:
     cargo fmt --all
     cargo clippy --fix --allow-dirty --all-targets
+    cargo fix --allow-dirty --all-targets
 
 # Lint every target with clippy. The lint severity policy lives in the
 # workspace `Cargo.toml` under `[workspace.lints.clippy]`; `--deny warnings`
 # additionally fails on any plain rustc warning.
 lint:
     cargo clippy --all-targets --all-features -- --deny warnings
+    cargo check --all-targets --all-features
 
 # Run the Rust test suite across the workspace.
 cargo-test:

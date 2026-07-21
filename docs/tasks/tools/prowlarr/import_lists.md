@@ -1,3 +1,25 @@
 # import_lists
 
-Stub. Fetch import list configurations from the Prowlarr instance.
+`import_lists` fetch import list configurations.
+
+## What it returns
+
+Start a mock Prowlarr upstream:
+
+```shell,background(name="prowlarr-mock",ready_when="port:19480",timeout_secs=15)
+mcparr-dev-mock-server --port 19480 --api-key test-key
+```
+
+Then call the tool through the binary, pointing it at the mock:
+
+```shell,script(name="prowlarr-import-lists",expected_exit_code=0)
+PROWLARR_URL=http://127.0.0.1:19480 PROWLARR_API_KEY=test-key \
+    prowlarr-mcparr call import_lists
+```
+
+The mock returns a deterministic response, which the tool serialises as
+pretty-printed JSON:
+
+```text,verify(script_name="prowlarr-import-lists",stream=stdout)
+[]
+```

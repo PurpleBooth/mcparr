@@ -1,3 +1,30 @@
 # task_planning
 
-Stub. Fetch task scheduling info from the Kapowarr instance.
+`task_planning` fetch task scheduling/planning info from kapowarr.
+
+## What it returns
+
+Start a mock Kapowarr upstream:
+
+```shell,background(name="kapowarr-mock",ready_when="port:19512",timeout_secs=15)
+mcparr-dev-mock-server --port 19512 --api-key test-key
+```
+
+Then call the tool through the binary, pointing it at the mock:
+
+```shell,script(name="kapowarr-task-planning",expected_exit_code=0)
+KAPOWARR_URL=http://127.0.0.1:19512 KAPOWARR_API_KEY=test-key \
+    kapowarr-mcparr call task_planning
+```
+
+The mock returns a deterministic response, which the tool serialises as
+pretty-printed JSON:
+
+```text,verify(script_name="kapowarr-task-planning",stream=stdout)
+[
+  {
+    "id": 1,
+    "next_run": "2024-01-01"
+  }
+]
+```
