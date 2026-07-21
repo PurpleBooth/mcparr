@@ -139,6 +139,7 @@ sequenceDiagram
 | Crate | Role | Depends on |
 |-------|------|------------|
 | **mcparr-config** | Validate URL and API-key settings; emit `miette` diagnostics with suggested fixes | — |
+| **mcparr-bin** | Shared binary framework: CLI parsing, config validation, server + auth wiring, transport selection, `list`/`call` subcommands | mcparr-auth, mcparr-client, mcparr-config, mcparr-server, mcparr-transport, rmcp |
 | **mcparr-auth** | OIDC/JWKS token validation, static-token auth, built-in JWT issuer | jsonwebtoken |
 | **mcparr-server** | Core MCP server: `ToolHandler` trait, `AccessMode` gate, JSON-RPC dispatch via rmcp | mcparr-auth, rmcp |
 | **mcparr-client** | Typed async HTTP clients for each API family (Servarr, qBittorrent, SABnzbd, …) | reqwest |
@@ -146,7 +147,7 @@ sequenceDiagram
 | **mcparr-transport** | stdio / HTTP / HTTPS transport; TLS via rustls; optional OAuth2 issuer endpoints | mcparr-auth, rmcp, axum |
 | **mcparr-dev-mock** | In-process mock HTTP server for integration tests | axum |
 | **mcparr-dev-schema-gen** | Build-time tool: downloads upstream OpenAPI specs, extracts JSON Schemas | ureq |
-| **lidarr, sonarr, …** | Thin binary crates: parse CLI args, wire crates together, call `serve()` | all mcparr-* crates |
+| **lidarr, sonarr, …** | Thin binary crates: define a `ServiceConfig` + tool factory, then call `run_service()` | mcparr-bin, mcparr-tools |
 
 ### API families
 
